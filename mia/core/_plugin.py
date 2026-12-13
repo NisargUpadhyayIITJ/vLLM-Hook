@@ -3066,6 +3066,10 @@ async def _patched_chat_full_generator(self, request, result_generator, *args, *
 
 def register() -> None:
     """Entry point called by vLLM's plugin system at engine startup."""
+    if os.environ.get("MIA_WORKER") == "guard":
+        # The guard has its own capture, channel and generate() wrapper; none of the artifact machinery below applies.
+        from mia.guard.plugin import register as register_guard
+        return register_guard()
     global _original_create_engine_config
     global _original_generate, _original_add_request, _original_llm_generate
     global _original_process_inputs
