@@ -8,10 +8,10 @@ The guard reads the served model's own activations. It needs no second LLM for m
 ## Run
 
 ```bash
-serving/serve.sh <hf model> <bundle.pt> <port> [other vllm serve arguments]
+jailbreak_poc/serving/serve.sh <hf model> <bundle.pt> <port> [other vllm serve arguments]
 ```
 
-This sets `VLLM_PLUGINS=mia`, `MIA_WORKER=guard` and `MIA_GUARD_BUNDLE`. Make the bundle with `serving/export_bundle.py` after Stage 1 (and Stage 2) are trained. The bundle format is described in `bundle.py`.
+This sets `VLLM_PLUGINS=mia`, `MIA_WORKER=guard` and `MIA_GUARD_BUNDLE`. Make the bundle with `jailbreak_poc/serving/export_bundle.py` after Stage 1 (and Stage 2) are trained. The bundle format is described in `bundle.py`.
 
 | Variable | Meaning |
 |---|---|
@@ -45,13 +45,13 @@ This sets `VLLM_PLUGINS=mia`, `MIA_WORKER=guard` and `MIA_GUARD_BUNDLE`. Make th
 
 | Script | Checks |
 |---|---|
-| `serving/test_heads.py` | Streaming probes equal the offline probes, for any split of the tokens |
-| `serving/test_live.py serve`, then `check` | Scores and Stage 2 inputs from the engine equal a Hugging Face recomputation |
-| `serving/test_http.py` | What an HTTP client sees: stop, pass, stream, logprobs, stop strings, attempts to switch the guard off |
-| `serving/test_abort.py` | Clients that disconnect leave nothing behind; a lost score channel stops the request |
-| `serving/bench.py` | First-token time, total time and throughput |
+| `jailbreak_poc/serving/test_heads.py` | Streaming probes equal the offline probes, for any split of the tokens |
+| `jailbreak_poc/serving/test_live.py serve`, then `check` | Scores and Stage 2 inputs from the engine equal a Hugging Face recomputation |
+| `jailbreak_poc/serving/test_http.py` | What an HTTP client sees: stop, pass, stream, logprobs, stop strings, attempts to switch the guard off |
+| `jailbreak_poc/serving/test_abort.py` | Clients that disconnect leave nothing behind; a lost score channel stops the request |
+| `jailbreak_poc/serving/bench.py` | First-token time, total time and throughput |
 
-`serving/make_test_bundle.py` makes a bundle with random probes, so these tests run without trained probes.
+`jailbreak_poc/serving/make_test_bundle.py` makes a bundle with random probes, so these tests run without trained probes.
 
 ## Measured cost (2026-12-13)
 
