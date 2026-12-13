@@ -93,6 +93,10 @@ ATTN_PATTERNS = [
     re.compile(r"^model\.layers\.(\d+)\.self_attn\.attn$"),
 
     re.compile(r"^language_model\.model\.layers\.(\d+)\.self_attn\.attn$"),
+
+    # vLLM Transformers backend on a model whose HF attention attribute is `attention`
+    # (e.g. Domyn Edge): vLLM attaches its Attention as `<hf attention module>.attn`
+    re.compile(r"^model\.layers\.(\d+)\.attention\.attn$"),
 ]
 
 def match_attn(name: str):
