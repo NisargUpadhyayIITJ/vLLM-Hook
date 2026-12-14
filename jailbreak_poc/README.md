@@ -11,6 +11,7 @@ Proof of concept. A small probe reads the served model's activations while it an
 | `responses` | Generate every model's answers and label them: did the model give in? |
 | `stage1` | Probes on activations: seven layer sets, six aggregation methods, three token scopes |
 | `stage2` | Lens readout of the flagged tokens and the decision model |
+| `lens_texts` | Experiment for another GPU server: how many texts the lens needs before its words stop changing |
 | `serving` | Guarded vLLM server, bundle export, tests and benchmark |
 | `attn_tracker_baseline` | Attention Tracker, the baseline to beat |
 

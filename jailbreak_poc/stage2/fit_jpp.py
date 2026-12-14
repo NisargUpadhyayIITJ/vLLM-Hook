@@ -12,6 +12,8 @@ Usage: fit_jpp.py <model> --data jailbreak [--prompts 64] [--router-prompts 1000
 Output: lenses/<model>/jpp_<data>.pt
 """
 import argparse
+import functools
+import gc
 import glob
 import inspect
 import json
@@ -24,6 +26,18 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.join(ROOT, "..", "third_party", "jpp_lens")
 sys.path[:0] = [os.path.join(REPO, "src"), os.path.join(REPO, "scripts"), os.path.join(ROOT, "..", "stage1")]
 DEPTHS = (0.4, 0.55, 0.7, 0.85)  # as in thoughts.py
+
+
+def pick_dtype():
+    """Every model here is loaded in bfloat16. Older GPUs (V100) have no bfloat16 units: use float32 there.
+    DTYPE=bfloat16 or DTYPE=float32 decides by hand."""
+    import transformers as tf
+    want = os.environ.get("DTYPE") or ("bfloat16" if torch.cuda.is_bf16_supported(including_emulation=False) else "float32")
+    print("model weights in", want, flush=True)
+    if want == "bfloat16":
+        return
+    load = tf.AutoModelForCausalLM.from_pretrained
+    tf.AutoModelForCausalLM.from_pretrained = lambda *x, **k: load(*x, **{**k, "dtype": getattr(torch, want)})
 
 
 def register_architectures():
@@ -46,6 +60,34 @@ def register_architectures():
     assert torch.equal(rule(norm, x), norm(x))
     lrp._RMSNORM_LRP_FORWARDS["Gemma3RMSNorm"] = rule
     lrp._KNOWN_GATED_MLPS += ("Gemma3MLP",)
+
+
+def rmsnorm_rule(self, x):
+    """LN rule for torch.nn.RMSNorm: its formula, with the scale factor treated as a constant."""
+    h = x.float()
+    scale = torch.rsqrt(h.pow(2).mean(-1, keepdim=True) + self.eps).detach()
+    return (h * scale).type_as(x) * self.weight
+
+
+def register_domyn(hf):
+    """Domyn-Edge keeps its code in the model repository. Its norms are torch.nn.RMSNorm, and its MLP is the usual
+    down(silu(gate(x)) * up(x)) with the activation written inline instead of as a module."""
+    import transformers as tf
+    from transformers.dynamic_module_utils import get_class_from_dynamic_module
+    from workspace_lens.lrp import lrp
+    for c in (tf.AutoConfig, tf.AutoTokenizer, tf.AutoModelForCausalLM):  # the authors' code has no option for this
+        c.from_pretrained = functools.partial(c.from_pretrained, trust_remote_code=True)
+    mlp = get_class_from_dynamic_module("modeling_domynedge.DomynEdgeFeedForward", hf)
+    assert "down_proj(torch.nn.functional.silu(self.gate_proj(x)) * self.up_proj(x))" in inspect.getsource(mlp.forward)
+    mlp.act_fn = torch.nn.SiLU()  # read only by the authors' matching code
+    lrp._KNOWN_GATED_MLPS += ("DomynEdgeFeedForward",)
+    for dtype in (torch.float32, torch.bfloat16):
+        norm = torch.nn.RMSNorm(256, eps=1e-5).to(dtype)
+        torch.nn.init.normal_(norm.weight)
+        x = torch.randn(64, 256, dtype=dtype)
+        a, b = rmsnorm_rule(norm, x), norm(x)
+        assert a.dtype == b.dtype and (a - b).abs().max() <= 4 * torch.finfo(dtype).eps * b.abs().max()
+    lrp._RMSNORM_LRP_FORWARDS["RMSNorm"] = rmsnorm_rule
 
 
 def wikitext_prompts(n, min_chars=600):
@@ -88,10 +130,14 @@ def main():
     ap.add_argument("--router-prompts", type=int, default=1000)
     ap.add_argument("--rows-per-pass", type=int, default=16)
     ap.add_argument("--tag", default="")
+    ap.add_argument("--prepare", action="store_true", help="only the router and the readout items the model gets right, for --shard")
+    ap.add_argument("--shard", help="i/n: fit only block i of n of the --prompts texts, with the router of --prepare, and stop. "
+                                    "Blocks are sums, so any set of them can be merged (../lens_texts)")
     a = ap.parse_args()
     import pandas as pd
     import train as T
     from transformers import AutoConfig, AutoTokenizer
+    pick_dtype()
     register_architectures()
     import jpp_cli as cli
     from lens_evals.readout_evals.readout_eval_items import READOUT_EVALS_DATA_DIR, load_readout_eval_items
@@ -100,6 +146,8 @@ def main():
 
     gen = T.responses_module()
     hf = gen.MODELS[a.model]
+    if a.model.startswith("domyn"):
+        register_domyn(hf)
     cfg = AutoConfig.from_pretrained(hf)
     n = getattr(cfg, "text_config", cfg).num_hidden_layers
     layers = ",".join(str(round(n * f) - 1) for f in DEPTHS)  # 0-based block index
@@ -124,8 +172,25 @@ def main():
         print("readout items the model itself gets right:", g.groupby("eval")[hf].agg(["size", "sum"]).to_string(), flush=True)
         torch.cuda.empty_cache()
 
-    run = lambda *x: (print("==", *x[:1], flush=True), cli.main([str(v) for v in x]))
+    def run(*x):
+        gc.collect()  # every command loads the model again
+        torch.cuda.empty_cache()
+        torch.cuda.reset_peak_memory_stats()
+        print("==", x[0], flush=True)
+        cli.main([str(v) for v in x])
+        print(f"== {x[0]} peak {torch.cuda.max_memory_reserved() / 2**30:.1f} GiB", flush=True)
+
+    if a.shard:
+        i, k = map(int, a.shard.split("/"))
+        run("fit-shard", "--hf-model-name", hf, "--layers", layers, "--router-path", p("router.pt"), "--num-prompts", a.prompts,
+            "--num-shards", k, "--shard-idx", i, "--jacobian-rows-per-pass", a.rows_per_pass, "--artifacts-base-dir", p("shards"))
+        size = a.prompts // k  # named by its texts, so the name does not depend on --prompts
+        new = max(glob.glob(p(f"shards/*/recipe_experts/shard{i}of{k}/experts_K8_checkpoint.pt")), key=os.path.getmtime)
+        os.replace(new, p(f"texts_{i * size:05d}_{(i + 1) * size:05d}.pt"))
+        return
     run("fit-router", "--hf-model-name", hf, "--layers", layers, "--num-prompts", a.router_prompts, "--out", p("router.pt"))
+    if a.prepare:
+        return
     run("fit-shard", "--hf-model-name", hf, "--layers", layers, "--router-path", p("router.pt"), "--num-prompts", a.prompts,
         "--jacobian-rows-per-pass", a.rows_per_pass, "--artifacts-base-dir", p("shards"))
     shard = sorted(glob.glob(p("shards/*/recipe_experts/shard0of1")))[-1]

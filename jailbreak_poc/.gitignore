@@ -1,0 +1,9 @@
+# Prompts, answers and labels contain harmful text: they stay out of this public repository
+poc_dataset/data/
+responses/data/
+responses/labels/
+# Downloads and results
+third_party/
+stage2/lenses/
+lens_texts/venv/
+lens_texts/logs/
