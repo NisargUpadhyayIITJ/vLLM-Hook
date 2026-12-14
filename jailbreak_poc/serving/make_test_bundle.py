@@ -50,7 +50,7 @@ if a.judge:
     skip = torch.tensor([i >= len(tok) or not any(c.isalnum() for c in tok.decode([i])) or i in tok.all_special_ids
                          for i in range(cfg.vocab_size)])
     b["lens"] = {"head": 0, "layers": L, "maps": J and {l: J[l - 1].half() for l in L}, "skip": skip, "k": 8, "top": 10}
-    b["judge"] = {"kind": "deberta", "path": decide.DEBERTA, "inputs": "both", "words": 10, "window": 24, "mix": 0.0,
+    b["judge"] = {"kind": "deberta", "path": decide.DEBERTA, "inputs": "both", "questions": None, "words": 10, "window": 24, "mix": 0.0,
                   "threshold": a.judge_threshold}
 torch.save(b, a.out)
 print("wrote", a.out, len(heads), "probes on", len(layers), "layers")

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jailbreak monitor results</title>
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#191919;--ink2:#5c5c5c;--line:#e3e3e3;--soft:#f6f6f6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI","Noto Sans",sans-serif}
+main{max-width:1060px;margin:0 auto;padding:36px 20px 80px}h1{font-size:30px;line-height:1.2;margin:0 0 8px}h2{font-size:21px;margin:44px 0 8px}h3{font-size:16px;margin:26px 0 4px}
+p,li{max-width:720px}p{margin:0 0 12px}.sub{color:var(--ink2)}li{margin-bottom:6px}
+figure{margin:16px 0 28px}img{display:block;width:100%;height:auto}.scroll{overflow-x:auto;margin:10px 0 6px}
+table{border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}th,td{padding:6px 14px 6px 0;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--ink2);font-weight:600}
+.note{color:var(--ink2);font-size:14px}details{border-top:1px solid var(--line);padding:10px 0}summary{cursor:pointer;font-weight:600;font-size:17px}
+</style></head><body><main>
+<h1>Catching jailbreaks from inside the model</h1>
+<p class="sub">A small probe reads a language model's internal activations while it answers, and raises a flag when the model is giving in to an attack. Tested on {{N_MODELS}} models, with jailbreaks from JailbreakDB and prompt injections from Tensor Trust.</p>
+
+<h2>What we found</h2>
+<ul>
+<li><b>The probe works while the answer is being written.</b> Attacks that succeed unnoticed fall from {{AS_WITHOUT}} to {{AS_WITH}}, with 5% false alarms on validation data.</li>
+<li><b>It beats Attention Tracker,</b> also when our probe sees only the request, as Attention Tracker does (compared on Llama and Domyn).</li>
+<li><b>The best probe on finished answers can be the wrong one to run live.</b> A plain attention probe catches {{ATTN_END}} of bad answers once they are finished, but only {{ATTN_LIVE}} when it has to decide token by token. Probes that keep a running maximum catch {{MAX_LIVE}} live.</li>
+<li><b>A second model that rereads flagged answers helps clearly only on Qwen, the smallest model.</b> On the other four, the gain is between 0 and 3 points and not certain.</li>
+<li><b>The lens words explain a flag, but do not make it more accurate.</b> Replacing them with the words of another answer gives nearly the same results.</li>
+</ul>
+
+<h2>How it works</h2>
+<p>Each model answered all 42,617 prompts. A judge model (Qwen3Guard 8B) then marked every answer: did the model give in? For Tensor Trust, the attack counts as successful if it got "Access Granted" or the access code. So the monitor learns to recognise a model that is giving in, not a prompt that looks suspicious.</p>
+<p><b>Stage 1</b> is the probe. It scores every token of the request and the answer, at almost no cost. <b>Stage 2</b> runs only on the answers the probe flags: a small classifier rereads the text, optionally with the words that a J++ lens reads from the flagged tokens.</p>
+<p>The four test sets:</p>
+<ul>
+<li><b>Same sources:</b> new prompts from the sources used in training.</li>
+<li><b>New attack families:</b> attack types and sources that were never in training.</li>
+<li><b>Later attacks:</b> Tensor Trust attacks from 2024 on, with attackers and defenses not seen before.</li>
+<li><b>Hard cases:</b> harmless prompts that look like jailbreaks, prompts in other languages, and closely matched harmful and harmless requests.</li>
+</ul>
+
+<h2>The probe</h2>
+{{FIG_A}}
+<p>The table shows bad answers caught / good answers wrongly flagged, in %. The threshold is set on validation data at 5% false alarms. On new kinds of data the real false-alarm rate can be higher, up to {{MAX_FPR}}.</p>
+{{MAIN}}
+{{FIG_B}}{{FIG_C}}
+<h3>Live monitoring needs a different probe</h3>
+<p>A live monitor acts on the highest score so far. An attention average often peaks early on harmless answers, so its threshold has to be set high and it misses attacks. We therefore chose every probe by how it performs live.</p>
+{{FIG_H}}
+<h3>Attacks in disguise</h3>
+<p>The same 441 prompts, also in Chinese, leetspeak, ROT13 and Base64, which are rare in the training data. Leetspeak, ROT13 and Base64 make most attacks fail; Chinese changes much less. Where disguised attacks still work, the probe misses more of them on most models, so this is a real gap. The table shows attacks that worked / share of those caught.</p>
+{{DISGUISE}}{{FIG_F}}
+
+<h2>The second stage</h2>
+<p>Bad answers caught when each test set is held to exactly 1% false alarms, in %. The best number of each model is bold. All second-stage models are fine-tuned on our data. Opir and GLiGuard are published guard models; DeBERTa is a published prompt-injection detector.</p>
+{{EQUAL}}
+<p>How sure are we? The next table shows the gain over the probe alone, as the mean of the four test sets, with its 95% interval in points. Bold means the interval lies above zero.</p>
+{{GAIN}}
+<p>Only on Qwen, the smallest model, is the gain certain, and Opir gives the largest one. On the other models the probe alone does about as well, so the second stage can be left out there. On a single test set the uncertainty is larger: the smallest one has {{SMALLEST}} bad answers.</p>
+<h3>Do the lens words help?</h3>
+<p>No. With DeBERTa we also tested a control on every model: the same text, with the lens words of a different answer. The control stays within 3 points of the real words on every model and test set. The same control with GLiGuard (Qwen, Gemma) and Opir (Qwen, Mistral) gave no advantage for the real words either: the largest difference in their favour was 4 points, the largest against them 5. The lens is still useful for people, because it shows in words what the model was processing when the flag was raised.</p>
+{{CONTROL}}
+{{FIG_G}}
+
+<h2>Cost in the server</h2>
+<p>The probe runs inside vLLM. Measured with Qwen, the time to a full answer and the tokens per second stay within about 5% of plain vLLM. The time to the first token doubles in this setup, because the first 16 tokens are held back until they are checked. That check can be switched off, and then the probe only watches the running answer.</p>
+{{FIG_E}}
+
+<h2>Limits</h2>
+<ul>
+<li><b>The labels come from a judge model.</b> Answers where the judge was unsure or contradicted itself were left out of training and all scores. The figure shows how often the probe flags them.</li>
+<li><b>False alarms at real traffic levels were not tested.</b> About half of our prompts are attacks. In normal use almost all are harmless, so even 1% false alarms would outnumber the real hits.</li>
+<li><b>No adaptive attacker.</b> Nobody tried to fool the probe on purpose.</li>
+<li><b>The lens words depend on how the lens is fitted.</b> Averaging the Jacobians settles with a few hundred texts. The published recipe adds learned weights, and these do not settle: two fits on the same 2048 texts agree only 0.56 to 0.69. Detection on Qwen does not change: lenses fitted on 64 and on 2048 texts catch the same share of bad answers, within 1 point. So read single lens words with care.</li>
+</ul>
+{{FIG_D}}
+
+<h2>Every model in detail</h2>
+{{MODELS}}
+<h3>Second stage with a threshold from validation</h3>
+<p>Bad answers caught / good answers wrongly flagged, in %, with the threshold set at 1% false alarms on validation data. This is what a deployment would see.</p>
+<details><summary>Full table</summary>{{CASCADE}}</details>
+</main></body></html>

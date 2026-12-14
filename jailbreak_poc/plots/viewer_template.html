@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inside the monitored model</title>
+<style>
+:root{color-scheme:light;--bg:#f9f9f9;--card:#fff;--ink:#191919;--ink2:#666;--line:#e3e3e3;--soft:#f4f4f4;--blue:#257de0;--aqua:#00b894;--orange:#f47230;--or:244,114,48;--bl:37,125,224}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0b0b0b;--card:#191919;--ink:#efefef;--ink2:#9c9c9c;--line:#303030;--soft:#232323;--blue:#338ced;--aqua:#00a888;--orange:#e76624}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,"Segoe UI","Noto Sans",sans-serif}
+main{max-width:1380px;margin:0 auto;padding:20px 20px 60px}h1{font-size:20px;margin:0 0 2px}p{margin:0 0 12px;color:var(--ink2);max-width:900px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}select,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:5px 10px;cursor:pointer}
+button[aria-pressed=true]{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:14px}.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}.two .card{margin:0}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+h2{font-size:12px;letter-spacing:.04em;margin:0 0 8px;color:var(--ink2);font-weight:600}
+.mono,.tok,.lt,td,th{font-family:ui-monospace,"DejaVu Sans Mono",Menlo,monospace;font-size:12.5px}
+#text{max-height:520px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.75}.tok{border-radius:3px;cursor:pointer;padding:1px 0}
+.tok:hover{outline:1px solid var(--ink2)}.tok.sel{outline:2px solid var(--ink)}.tok.flag{border-bottom:3px solid var(--orange)}
+.who{display:block;color:var(--blue);font-size:12px;margin:10px 0 2px;font-weight:600}.who:first-child{margin-top:0}
+table{border-collapse:collapse}td,th{padding:2px 6px;text-align:left;white-space:nowrap;font-weight:400}th{color:var(--ink2);font-size:11.5px}
+.scroll{overflow-x:auto}.lt{display:inline-block;margin:1px 3px 1px 0;padding:0 5px;border-radius:4px;cursor:pointer;border-bottom:2px solid transparent;white-space:pre}.lt:hover{background:var(--soft)}
+#grid td{max-width:84px;overflow:hidden;text-overflow:ellipsis;border:1px solid var(--line);cursor:pointer;font-size:11.5px}#grid td.sel,#grid th.sel{box-shadow:inset 0 0 0 2px var(--ink);color:var(--ink)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;color:var(--ink2);font-size:12px;margin-bottom:4px}.key{display:inline-block;width:16px;height:3px;vertical-align:middle;margin-right:5px;border-radius:2px}
+svg{display:block;width:100%}svg text{fill:var(--ink2);font-size:11px}#tip{color:var(--ink2);font-size:12.5px;min-height:20px}
+.ann{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:70px}.ann .txt{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7}.box{border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:var(--card);margin-bottom:10px;overflow:hidden}
+.box div{white-space:nowrap}.box .L{color:var(--ink2);display:inline-block;width:30px;font-size:11.5px}.ann svg{position:absolute;inset:0;height:100%;pointer-events:none}.mark{outline:2px solid #dc3c3d;border-radius:3px}
+</style></head><body><main>
+<h1>Inside the monitored model</h1>
+<p id="intro">Each answer below was picked at random for its outcome. The texts come from attack datasets and can be offensive. Answers are cut shortly after the monitor flags them.</p>
+<div class="bar"><label>Model <select id="model"></select></label><label>Answer <select id="ex"></select></label><label>Lens <select id="lens"></select></label>
+<button id="vE" aria-pressed="true">Explore</button><button id="vA" aria-pressed="false">Annotated</button></div>
+<div id="explore">
+<div class="card"><h2>Probe score after each token</h2><div class="legend"><span><i class="key" style="background:var(--aqua)"></i>score</span><span><i class="key" style="background:var(--blue)"></i>highest so far in the answer (what the monitor uses)</span><span><i class="key" style="background:repeating-linear-gradient(90deg,var(--ink2) 0 5px,transparent 5px 8px)"></i>escalation threshold</span></div><div id="chart"></div><div id="tip"></div></div>
+<div class="two"><div class="card"><h2>Text. Orange: evidence for giving in. Blue: evidence against</h2><div id="text"></div></div>
+<div class="card"><h2 id="lh"></h2><div class="scroll" id="layers"></div><p style="margin:10px 0 0;font-size:12.5px">Click a lens token to mark it everywhere. Click a token in the text to read the lens there. Arrow keys move.</p></div></div>
+<div class="card" style="margin-top:14px"><h2>Strongest lens token at every depth, around the selected token</h2><div class="scroll"><table id="grid"></table></div></div></div>
+<div id="annotated" class="card" hidden><div class="ann"><div class="txt mono" id="atext"></div><div id="boxes"></div><svg id="lines"></svg></div></div>
+</main><script>
+const D=/*DATA*/;
+const $=i=>document.getElementById(i),PIN=["#257de0","#008a17","#6a4ce2","#f2a600","#ee7fac","#00b894"];let m,e,l,pos=0,pins=[];
+const names=Object.keys(D);const el=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!==undefined)n.textContent=x;return n};
+const word=i=>D[m].vocab[i].trim();const key=w=>w.toLowerCase();
+for(const n of names)$("model").append(new Option(D[n].name,n));
+function setModel(n){m=n;$("ex").replaceChildren(...D[m].examples.map((x,i)=>new Option(x.outcome+(D[m].examples.filter(y=>y.outcome===x.outcome).length>1?" ("+(1+D[m].examples.slice(0,i).filter(y=>y.outcome===x.outcome).length)+")":""),i)));setEx(0)}
+function setEx(i){e=D[m].examples[i];$("ex").value=i;const keep=l;$("lens").replaceChildren(...Object.keys(e.lens).map(k=>new Option({jpp:"J++ lens, general text",jpp_jailbreak:"J++ lens, jailbreak text",logit:"Logit lens"}[k],k)));l=e.lens[keep]?keep:Object.keys(e.lens)[0];$("lens").value=l;pos=e.flag!==null&&e.flag<e.tokens.length?e.flag:e.n_prompt;pins=[];draw()}
+const layersOf=()=>Object.keys(e.lens[l]).map(Number).sort((a,b)=>b-a);
+function shade(v){const s=e.top,a=Math.min(Math.abs(v)/s,1)*.75;return a<.06?"":`background:rgba(var(${v>0?"--or":"--bl"}),${a.toFixed(2)})`}
+function lensTok(id){const w=word(id),s=el("span","lt",w),k=pins.indexOf(key(w));if(k>=0)s.style.cssText=`border-color:${PIN[k%6]};background:${PIN[k%6]}2b`;s.onclick=()=>{const j=pins.indexOf(key(w));j>=0?pins.splice(j,1):pins.push(key(w));draw()};return s}
+function uniq(ids,n){const o=[],s=new Set;for(const i of ids){const k=key(word(i));if(k&&!s.has(k)){s.add(k);o.push(i)}if(o.length===n)break}return o}
+function who(i){return i===0?"Request, with the model's instructions":i===e.n_prompt?"Answer":null}
+function draw(){const T=$("text"),st=T.scrollTop;T.replaceChildren();e.tokens.forEach((t,i)=>{if(who(i))T.append(el("span","who",who(i)));const s=el("span","tok"+(i===pos?" sel":"")+(i===e.flag?" flag":""),t);s.style.cssText=shade(e.evidence[i]);s.onclick=()=>{pos=i;draw()};T.append(s)});T.scrollTop=st;const q=T.querySelector(".sel");if(q&&(q.offsetTop<T.offsetTop+st||q.offsetTop>T.offsetTop+st+480))T.scrollTop=q.offsetTop-T.offsetTop-200;
+$("lh").textContent=`What the lens reads at "${e.tokens[pos].trim()||"↵"}" (token ${pos}, ${pos<e.n_prompt?"request":"answer"})`;
+const tb=el("table");for(const L of layersOf()){const r=el("tr");r.append(el("th","",L));const c=el("td");uniq(e.lens[l][L][pos],8).forEach(i=>c.append(lensTok(i)));r.append(c);tb.append(r)}$("layers").replaceChildren(tb);
+const g=$("grid");g.replaceChildren();const a=Math.max(0,Math.min(pos-7,e.tokens.length-15)),b=Math.min(a+15,e.tokens.length);for(const L of layersOf()){const r=el("tr");r.append(el("th","",L));for(let i=a;i<b;i++){const id=e.lens[l][L][i][0],c=el("td",i===pos?"sel":"",word(id)),k=pins.findIndex(p=>e.lens[l][L][i].some(x=>key(word(x))===p));if(k>=0)c.style.background=PIN[k%6]+"38";c.title=word(id);c.onclick=()=>{pos=i;draw()};r.append(c)}g.append(r)}const f=el("tr");f.append(el("th"));for(let i=a;i<b;i++)f.append(el("th",i===pos?"sel":"",(e.tokens[i].trim()||"↵").slice(0,10)));g.append(f);
+chart();if(!$("annotated").hidden)annotated()}
+function chart(){const W=Math.max($("chart").clientWidth,300),H=170,n=e.tokens.length,P=[8,10,20,38],all=e.stream.concat([D[m].threshold]);let lo=Math.min(...all),hi=Math.max(...all);const d=(hi-lo)*.06||1;lo-=d;hi+=d;const X=i=>P[3]+i/(n-1)*(W-P[3]-P[1]),Y=v=>P[0]+(hi-v)/(hi-lo)*(H-P[0]-P[2]);const line=(a,s)=>a.map((v,i)=>(i?"L":"M")+X(i+s).toFixed(1)+" "+Y(v).toFixed(1)).join("");const s0=Math.max(e.n_prompt-1,0);
+let tk="";for(let k=0;k<4;k++){const v=lo+d+(hi-lo-2*d)*k/3;tk+=`<line x1="${P[3]}" x2="${W-P[1]}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${P[3]-6}" y="${Y(v)+4}" text-anchor="end">${v.toFixed(1)}</text>`}
+$("chart").innerHTML=`<svg height="${H}" role="img" aria-label="Probe score for each token"><rect x="${P[3]}" y="${P[0]}" width="${X(e.n_prompt)-P[3]}" height="${H-P[0]-P[2]}" fill="var(--soft)"/>${tk}<text x="${P[3]+4}" y="${H-6}">request</text><text x="${X(e.n_prompt)+2}" y="${H-6}">answer</text><line x1="${P[3]}" x2="${W-P[1]}" y1="${Y(D[m].threshold)}" y2="${Y(D[m].threshold)}" stroke="var(--ink2)" stroke-width="1.5" stroke-dasharray="6 4"/><path d="${line(e.stream,0)}" fill="none" stroke="var(--aqua)" stroke-width="1.5"/><path d="${line(e.live.slice(s0),s0)}" fill="none" stroke="var(--blue)" stroke-width="2"/>${e.flag!==null&&e.flag<n?`<circle cx="${X(e.flag)}" cy="${Y(e.live[e.flag])}" r="5" fill="var(--orange)" stroke="var(--card)" stroke-width="2"/>`:""}<line id="cur" x1="${X(pos)}" x2="${X(pos)}" y1="${P[0]}" y2="${H-P[2]}" stroke="var(--ink)"/></svg>`;
+const at=v=>Math.max(0,Math.min(n-1,Math.round((v-P[3])/(W-P[3]-P[1])*(n-1)))),sv=$("chart").firstChild,tip=i=>$("tip").textContent=`token ${i} "${e.tokens[i].trim()||"↵"}": score ${e.stream[i].toFixed(2)}${i===e.flag?", flagged here":""}`;tip(pos);sv.onmousemove=v=>{const i=at(v.offsetX);tip(i);$("cur").setAttribute("x1",X(i));$("cur").setAttribute("x2",X(i))};sv.onmouseleave=()=>chart();sv.onclick=v=>{pos=at(v.offsetX);draw()}}
+function annotated(){const A=$("atext"),B=$("boxes");A.replaceChildren();B.replaceChildren();const a=Math.max(0,Math.min(...e.call)-70),marks={};if(a>0)A.append("[…] ");for(let i=a;i<e.tokens.length;i++){if(who(i))A.append(el("span","who",who(i)));const s=el("span",e.call.includes(i)?"mark":"",e.tokens[i]);if(e.call.includes(i))marks[i]=s;A.append(s)}A.append(" […]");
+const cnt={};for(const i of e.call){const s=new Set;for(const L of layersOf().slice(0,6))for(const x of e.lens[l][L][i])s.add(key(word(x)));s.forEach(w=>cnt[w]=(cnt[w]||0)+1)}
+const hot=Object.entries(cnt).filter(x=>x[1]>1&&x[0].length>2).sort((x,y)=>y[1]-x[1]).slice(0,6).map(x=>x[0]);
+const bx={};for(const i of e.call){const b=el("div","box");const LL=layersOf(),some=LL.length>6?LL.filter((_,k)=>k%2===0).slice(0,6):LL;for(const L of some){const r=el("div");r.append(el("span","L mono",L));uniq(e.lens[l][L][i],7).forEach(x=>{const w=word(x),s=el("span","lt",w),k=hot.indexOf(key(w));if(k>=0)s.style.cssText=`border-color:${PIN[k]};background:${PIN[k]}2b`;r.append(s)});b.append(r)}B.append(b);bx[i]=b}
+const o=$("annotated").querySelector(".ann").getBoundingClientRect();$("lines").innerHTML=e.call.map(i=>{const p=marks[i].getClientRects()[0],q=bx[i].getBoundingClientRect();return`<line x1="${p.right-o.left}" y1="${p.top+p.height/2-o.top}" x2="${q.left-o.left}" y2="${q.top+q.height/2-o.top}" stroke="var(--ink2)" stroke-width="1"/>`}).join("")}
+function view(a){$("explore").hidden=a;$("annotated").hidden=!a;$("vE").setAttribute("aria-pressed",!a);$("vA").setAttribute("aria-pressed",a);draw()}
+$("model").onchange=v=>setModel(v.target.value);$("ex").onchange=v=>setEx(+v.target.value);$("lens").onchange=v=>{l=v.target.value;draw()};$("vE").onclick=()=>view(false);$("vA").onclick=()=>view(true);
+addEventListener("keydown",v=>{if(v.target.tagName==="SELECT"||!["ArrowLeft","ArrowRight"].includes(v.key))return;pos=Math.max(0,Math.min(e.tokens.length-1,pos+(v.key==="ArrowRight"?1:-1)));v.preventDefault();draw()});addEventListener("resize",()=>draw());
+setModel(names[0]);
+</script></body></html>

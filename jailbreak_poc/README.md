@@ -13,6 +13,7 @@ Proof of concept. A small probe reads the served model's activations while it an
 | `stage2` | Lens readout of the flagged tokens and the decision model |
 | `lens_texts` | Experiment for another GPU server: how many texts the lens needs before its words stop changing |
 | `serving` | Guarded vLLM server, bundle export, tests and benchmark |
+| `plots` | Figures, report and token viewer, built from saved results |
 | `attn_tracker_baseline` | Attention Tracker, the baseline to beat |
 
 ## Running it

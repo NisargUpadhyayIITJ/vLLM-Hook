@@ -13,8 +13,8 @@
     refusal      text sent when a request is stopped before anything was released
     lens         None, or {head, layers (1-based), maps {layer: [D, D]} or None for the plain logit lens,
                  skip [vocab] bool, k positions, top tokens}
-    judge        None, or {kind "laya" | "deberta", path, inputs "text" | "thoughts" | "both", words, window, mix,
-                 threshold}. Final score = mix * Stage 1 score + (1 - mix) * judge logit.
+    judge        None, or {kind "laya" | "deberta" | "opir", path, packages (opir: folder with gliclass, optional), inputs "text" | "thoughts" | "both", words, window, mix,
+                 threshold, questions, question_weights (see judge.py)}. Final score = mix * Stage 1 score + (1 - mix) * judge logit.
 
 Without ``judge`` a Stage 1 flag stops the request directly.
 """

@@ -7,3 +7,13 @@ third_party/
 stage2/lenses/
 lens_texts/venv/
 lens_texts/logs/
+# Figures, viewer and report show or embed dataset text
+plots/figures/
+plots/data/
+plots/logs/
+plots/venv/
+plots/viewer.html
+plots/report.html
+stage2/results/
+stage2/logs/
+serving/bundles/

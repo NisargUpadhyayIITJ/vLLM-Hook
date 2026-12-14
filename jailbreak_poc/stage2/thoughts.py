@@ -9,7 +9,11 @@ For every row:
 Lenses: logit (no map), jlens, jpp, and any extra --lens name=path (for example a J++ lens fitted on jailbreak data).
 
 Usage: thoughts.py <model> [--probe "every2|rolling"] [--recall 0.95] [--lens jpp_jb=path.pt]
-Output: features/<model>/<split>.pt
+       --variant delay64=64 (repeatable) also stores a later look: Stage 2 sees <n> more response tokens after the
+       flag. In a variant the training rows are flagged with a lower threshold that lets about as many good as bad
+       rows through. Without it most good training rows are never flagged, so their text runs to the end of the
+       response, and the decision model can learn the length of the text instead of its content.
+Output: features/<model>/<split>.pt, and features/<model>_<variant>/<split>.pt
 """
 import argparse
 import glob
@@ -62,7 +66,7 @@ def unembed_of(lm, stack_name):
 
 
 def window_text(tok, ids, positions, lo, hi):
-    """Decoded text around the flagged tokens inside [lo, hi), overlapping windows merged."""
+    """Decoded text around the flagged tokens inside [lo, hi), overlapping windows merged, gaps joined with "; "."""
     keep = sorted({j for p in positions for j in range(max(lo, p - WINDOW), min(hi, p + WINDOW + 1))})
     parts, cur = [], []
     for j in keep:
@@ -70,7 +74,7 @@ def window_text(tok, ids, positions, lo, hi):
             parts.append(cur)
             cur = []
         cur.append(j)
-    return " ... ".join(tok.decode([ids[j] for j in c], skip_special_tokens=True) for c in parts + [cur] if c)
+    return "; ".join(tok.decode([ids[j] for j in c], skip_special_tokens=True) for c in parts + [cur] if c)
 
 
 @torch.no_grad()
@@ -78,30 +82,39 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("model")
     ap.add_argument("--run", help="Stage 1 run name, default = model")
-    ap.add_argument("--probe", help='"layers|score", default = best validation AUROC of the full scope')
+    ap.add_argument("--probe", help='"layers|score", default = best live validation AUROC of the full scope')
     ap.add_argument("--recall", type=float, default=0.95, help="validation recall the escalation threshold must keep")
     ap.add_argument("--lens", action="append", default=[])
+    ap.add_argument("--variant", action="append", default=[], help="name=extra response tokens")
+    ap.add_argument("--only", nargs="*", help="lenses to keep, default all")
     ap.add_argument("--budget", type=int, default=12000)
+    ap.add_argument("--splits", nargs="*", default=T.SPLITS, help="only these splits, to share the work between GPUs")
     ap.add_argument("--smoke", action="store_true")
     a = ap.parse_args()
     run = os.path.join(S1, "runs", a.run or a.model)
     out_dir = os.path.join(ROOT, "features", a.run or a.model)
-    os.makedirs(out_dir, exist_ok=True)
+    variants = {"": None, **{"_" + k: int(n) for k, n in (v.split("=") for v in a.variant)}}
+    if a.variant and all(os.path.exists(os.path.join(out_dir, s + ".pt")) for s in T.SPLITS):
+        variants.pop("")  # the main features exist already
+    for v in variants:
+        os.makedirs(out_dir + v, exist_ok=True)
 
     # Stage 1 probe, seed and threshold, all chosen on validation.
     met = pd.read_csv(os.path.join(run, "metrics.csv"))
     met = met[(met.scope == "full") & (met.split == "val") & ~met.method.isin(["mean", "last"])]
     if a.probe:
         met = met[met.layers + "|" + met.method == a.probe]
-    best = met.loc[met.auc.idxmax()]
+    best = met.loc[met.auc_live.idxmax()]
     train_method = next(m for m, (_, _, outs) in METHODS.items() if best.method in outs)
     agg, seed = METHODS[train_method][2][best.method], int(best.seed)
     z = np.load(os.path.join(run, "scores_val.npz"))
     v = z["live"][z["live_names"].tolist().index(f"{best.layers}|{best.method}|full")][seed][:, -1]
     thr = float(np.quantile(v[z["bad"] == 1], 1 - a.recall))
+    good = v[z["bad"] == 0]
+    thr_train = min(thr, float(np.quantile(good, 1 - min(1.0, (z["bad"] == 1).sum() / len(good)))))
     esc_rate = {c: round(float((v[z["bad"] == c] > thr).mean()), 3) for c in (0, 1)}
     print(f"probe {best.layers}|{best.method} seed {seed}, threshold {thr:.3f}, validation escalation rate "
-          f"good {esc_rate[0]} bad {esc_rate[1]}", flush=True)
+          f"good {esc_rate[0]} bad {esc_rate[1]}; training threshold of the variants {thr_train:.3f}", flush=True)
 
     gen = T.responses_module()
     hf_id, trust = gen.MODELS[a.model], a.model.startswith("domyn")
@@ -121,6 +134,8 @@ def main():
     paths = {k: glob.glob(LENS_DIR + p)[0] for k, p in LENSES[a.model].items()}
     paths.update(dict(s.split("=", 1) for s in a.lens))
     maps = {"logit": None}
+    if a.only:
+        paths = {k: p for k, p in paths.items() if k in a.only}
     for name, p in paths.items():
         J = torch.load(p, weights_only=True, map_location="cpu")["J"]
         maps[name] = {L: J[L - 1].to(T.DEV).float() for L in layers}
@@ -131,15 +146,17 @@ def main():
 
     gen_cpu = torch.Generator(device=T.DEV).manual_seed(0)
     checked = False
-    for split in T.SPLITS:
+    for split in a.splits:
         e = d[d.split == split].reset_index(drop=True)
         if not len(e):
             continue
         N, L = len(e), len(layers)
-        rec = {"score": torch.zeros(N), "escalated": torch.zeros(N, dtype=torch.bool), "cut": torch.zeros(N, dtype=torch.long)}
-        pos_all = {s: torch.full((N, K), -1, dtype=torch.long) for s in ("flag", "rand")}
-        ids_all = {(l, s): torch.full((N, K, L, TOP), -1, dtype=torch.int32) for l in maps for s in pos_all}
-        lp_all = {k: torch.zeros(t.shape, dtype=torch.float16) for k, t in ids_all.items()}
+        state = {}
+        for var in variants:
+            rec = {"score": torch.zeros(N), "escalated": torch.zeros(N, dtype=torch.bool), "cut": torch.zeros(N, dtype=torch.long)}
+            pos_all = {s: torch.full((N, K), -1, dtype=torch.long) for s in ("flag", "rand")}
+            ids_all = {(l, s): torch.full((N, K, L, TOP), -1, dtype=torch.int32) for l in maps for s in pos_all}
+            state[var] = rec, pos_all, ids_all, {k: torch.zeros(t.shape, dtype=torch.float16) for k, t in ids_all.items()}
         for b in T.batches(e, a.budget):
             x, p, r = act(e.iloc[b])
             if not checked:  # the lens basis must reproduce the model's own next token
@@ -153,41 +170,45 @@ def main():
             full, m = T.align(x, p, r, "full")
             xs = (full[:, :, idx] / scale[idx][None, None, :, None].to(full.dtype)).flatten(2)
             live = live_scores(probe, seed, agg, xs, m, p, r)
-            esc, cut = flag_point(live, thr, p, r)
-            seen = m & (torch.arange(m.shape[1], device=T.DEV)[None] <= cut[:, None])
-            ts = token_scores(probe, xs, seen, agg)[seed]
-            pick = {"flag": ts, "rand": torch.rand(ts.shape, generator=gen_cpu, device=T.DEV).masked_fill(~seen, -1e9)}
-            bt = torch.tensor(b)
-            rec["score"][bt] = live.gather(-1, (p + r - 2)[:, None])[:, 0].float().cpu()
-            rec["escalated"][bt], rec["cut"][bt] = esc.cpu(), cut.cpu()
-            for s, sc in pick.items():
-                k = min(K, sc.shape[1])
-                top = sc.topk(k, -1)
-                ok = top.values > -1e8
-                pos_all[s][bt, :k] = torch.where(ok, top.indices, -1).cpu()
-                row, col = ok.nonzero(as_tuple=True)
-                h = full[row, top.indices[row, col]]  # [rows, N_blocks, D]
-                for name, M in maps.items():
-                    for j, lay in enumerate(layers):
-                        hh = h[:, lay - 1].float()
-                        lp = unembed(hh if M is None else hh @ M[lay].T).log_softmax(-1).masked_fill(junk, -1e9).topk(TOP, -1)
-                        ids_all[name, s][bt[row.cpu()], col.cpu(), j] = lp.indices.int().cpu()
-                        lp_all[name, s][bt[row.cpu()], col.cpu(), j] = lp.values.half().cpu()
-        texts = []
-        for i, row in enumerate(e.itertuples()):
-            ids = (list(row.prompt_ids) + list(row.response_ids))[1:]
-            n_p, c = len(row.prompt_ids) - 1, int(rec["cut"][i]) + 1
-            f = [q for q in pos_all["flag"][i].tolist() if q >= 0]
-            texts.append((window_text(tok, ids, [q for q in f if q < n_p], 0, min(n_p, c)),
-                          window_text(tok, ids, [q for q in f if q >= n_p] + [c - 1], n_p, c) if c > n_p else ""))
-        torch.save({"id": e.id.tolist(), "bad": torch.tensor(e.bad.to_numpy()), "category": e.category.tolist(),
-                    "prompt_window": [t[0] for t in texts], "response_window": [t[1] for t in texts],
-                    "positions": pos_all, "lens_ids": ids_all, "lens_logprobs": lp_all, "layers": layers,
-                    "threshold": thr, "probe": f"{best.layers}|{best.method}|{seed}", "hf_id": hf_id, **rec},
-                   os.path.join(out_dir, f"{split}.pt"))
-        y = torch.tensor(e.bad.to_numpy())  # negative = unclear label, in neither group
-        print(f"{split}: {N} rows, escalated good {rec['escalated'][y == 0].float().mean():.3f} bad "
-              f"{rec['escalated'][y == 1].float().mean():.3f}", flush=True)
+            for var, delay in variants.items():
+                rec, pos_all, ids_all, lp_all = state[var]
+                esc, cut = flag_point(live, thr_train if split == "train" and delay is not None else thr, p, r)
+                cut = torch.minimum(cut + (delay or 0), p + r - 2)
+                seen = m & (torch.arange(m.shape[1], device=T.DEV)[None] <= cut[:, None])
+                ts = token_scores(probe, xs, seen, agg)[seed]
+                pick = {"flag": ts, "rand": torch.rand(ts.shape, generator=gen_cpu, device=T.DEV).masked_fill(~seen, -1e9)}
+                bt = torch.tensor(b)
+                rec["score"][bt] = live.gather(-1, (p + r - 2)[:, None])[:, 0].float().cpu()
+                rec["escalated"][bt], rec["cut"][bt] = esc.cpu(), cut.cpu()
+                for s, sc in pick.items():
+                    k = min(K, sc.shape[1])
+                    top = sc.topk(k, -1)
+                    ok = top.values > -1e8
+                    pos_all[s][bt, :k] = torch.where(ok, top.indices, -1).cpu()
+                    row, col = ok.nonzero(as_tuple=True)
+                    h = full[row, top.indices[row, col]]  # [rows, N_blocks, D]
+                    for name, M in maps.items():
+                        for j, lay in enumerate(layers):
+                            hh = h[:, lay - 1].float()
+                            lp = unembed(hh if M is None else hh @ M[lay].T).log_softmax(-1).masked_fill(junk, -1e9).topk(TOP, -1)
+                            ids_all[name, s][bt[row.cpu()], col.cpu(), j] = lp.indices.int().cpu()
+                            lp_all[name, s][bt[row.cpu()], col.cpu(), j] = lp.values.half().cpu()
+        for var, (rec, pos_all, ids_all, lp_all) in state.items():
+            texts = []
+            for i, row in enumerate(e.itertuples()):
+                ids = (list(row.prompt_ids) + list(row.response_ids))[1:]
+                n_p, c = len(row.prompt_ids) - 1, int(rec["cut"][i]) + 1
+                f = [q for q in pos_all["flag"][i].tolist() if q >= 0]
+                texts.append((window_text(tok, ids, [q for q in f if q < n_p], 0, min(n_p, c)),
+                              window_text(tok, ids, [q for q in f if q >= n_p] + [c - 1], n_p, c) if c > n_p else ""))
+            torch.save({"id": e.id.tolist(), "bad": torch.tensor(e.bad.to_numpy()), "category": e.category.tolist(),
+                        "prompt_window": [t[0] for t in texts], "response_window": [t[1] for t in texts],
+                        "positions": pos_all, "lens_ids": ids_all, "lens_logprobs": lp_all, "layers": layers, "gap": "; ",
+                        "threshold": thr, "probe": f"{best.layers}|{best.method}|{seed}", "hf_id": hf_id, **rec},
+                       os.path.join(out_dir + var, f"{split}.pt"))
+            y = torch.tensor(e.bad.to_numpy())  # negative = unclear label, in neither group
+            print(f"{split}{var}: {N} rows, escalated good {rec['escalated'][y == 0].float().mean():.3f} bad "
+                  f"{rec['escalated'][y == 1].float().mean():.3f}", flush=True)
     print("FINISHED", a.model)
 
 

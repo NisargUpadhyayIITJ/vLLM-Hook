@@ -2,10 +2,12 @@
 import glob
 import os
 import sys
+import numpy as np
 import pandas as pd
+from cascade import table
 
 d = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results", sys.argv[1])
-r = pd.concat([pd.read_csv(f).assign(run=os.path.basename(f)[:-4]) for f in sorted(glob.glob(os.path.join(d, "*.csv")))])
+r = pd.concat([table(dict(np.load(f))).assign(run=os.path.basename(f)[:-4]) for f in sorted(glob.glob(os.path.join(d, "*.npz")))])
 pd.set_option("display.width", 220)
 r["cell"] = (100 * r.recall).round(1).astype(str) + " / " + (100 * r.fpr).round(1).astype(str)
 splits = [s for s in ["val", "test_id", "test_ood_family", "test_ood_time", "test_hard"] if s in set(r.split)]
