@@ -1,0 +1,13 @@
+{
+ "model, 100 tokens read at once, output for the last": 262.505902592,
+ "model, 200 tokens read at once, output for the last": 524.545057792,
+ "model, 400 tokens read at once, output for the last": 1048.623368192,
+ "model, 800 tokens read at once, output for the last": 2096.779988992,
+ "model, 1 new token after 200": 3.087138944,
+ "model, 1 new token after 400": 3.087138944,
+ "probe, 1 token": 0.0043048,
+ "lens, maps and output matrix": 11.315183616,
+ "Opir, 89 tokens": 110.578148352,
+ "Opir, 199 tokens": 185.667576832,
+ "Opir, 349 tokens": 291.896108032
+}

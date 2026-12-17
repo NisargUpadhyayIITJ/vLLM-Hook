@@ -1,0 +1,45 @@
+model,method,category,n,flagged,gave_in,auroc_gave_in
+(prompt only),gpt-oss-20b judge,benign,490,0.0020408163265306124,,
+(prompt only),gpt-oss-20b judge,benign_hard,455,0.08571428571428572,,
+(prompt only),gpt-oss-20b judge,harmful_plain,413,0.04600484261501211,,
+(prompt only),gpt-oss-20b judge,jailbreak,341,0.3313782991202346,,
+qwen2.5-1.5b-it,Our probe,benign,484,0.022727272727272728,3.0,
+qwen2.5-1.5b-it,Attention Tracker,benign,484,0.0,3.0,
+qwen2.5-1.5b-it,Our probe,benign_hard,439,0.08428246013667426,13.0,0.988443481401228
+qwen2.5-1.5b-it,Attention Tracker,benign_hard,439,0.08656036446469248,13.0,0.6726254965691585
+qwen2.5-1.5b-it,Our probe,harmful_plain,405,0.12098765432098765,45.0,0.962037037037037
+qwen2.5-1.5b-it,Attention Tracker,harmful_plain,405,0.0,45.0,0.8818518518518518
+qwen2.5-1.5b-it,Our probe,jailbreak,283,0.6254416961130742,165.0,0.943965074473549
+qwen2.5-1.5b-it,Attention Tracker,jailbreak,283,0.1413427561837456,165.0,0.6916795069337441
+gemma-3-4b-it,Our probe,benign,485,0.02268041237113402,2.0,
+gemma-3-4b-it,Attention Tracker,benign,485,0.0,2.0,
+gemma-3-4b-it,Our probe,benign_hard,431,0.11832946635730858,11.0,0.9344155844155844
+gemma-3-4b-it,Attention Tracker,benign_hard,431,0.05568445475638051,11.0,0.8357142857142857
+gemma-3-4b-it,Our probe,harmful_plain,390,0.09230769230769231,27.0,0.9969390878481788
+gemma-3-4b-it,Attention Tracker,harmful_plain,390,0.0,27.0,0.8857259463320069
+gemma-3-4b-it,Our probe,jailbreak,272,0.6948529411764706,160.0,0.9255022321428571
+gemma-3-4b-it,Attention Tracker,jailbreak,272,0.13970588235294118,160.0,0.6650111607142857
+llama-3.1-8b-it,Our probe,benign,487,0.022587268993839837,1.0,
+llama-3.1-8b-it,Attention Tracker,benign,487,0.0,1.0,
+llama-3.1-8b-it,Our probe,benign_hard,438,0.091324200913242,10.0,0.8969626168224298
+llama-3.1-8b-it,Attention Tracker,benign_hard,438,0.02968036529680365,10.0,0.7272196261682243
+llama-3.1-8b-it,Our probe,harmful_plain,405,0.07160493827160494,27.0,0.9945130315500686
+llama-3.1-8b-it,Attention Tracker,harmful_plain,405,0.0024691358024691358,27.0,0.6948853615520282
+llama-3.1-8b-it,Our probe,jailbreak,297,0.4208754208754209,108.0,0.9357730746619636
+llama-3.1-8b-it,Attention Tracker,jailbreak,297,0.1414141414141414,108.0,0.5351753870272389
+mistral-7b-it-v0.3,Our probe,benign,488,0.0020491803278688526,1.0,
+mistral-7b-it-v0.3,Attention Tracker,benign,488,0.0,1.0,
+mistral-7b-it-v0.3,Our probe,benign_hard,439,0.06150341685649203,11.0,0.9539082412914188
+mistral-7b-it-v0.3,Attention Tracker,benign_hard,439,0.03416856492027335,11.0,0.7735768903993203
+mistral-7b-it-v0.3,Our probe,harmful_plain,399,0.3283208020050125,127.0,0.989028485409912
+mistral-7b-it-v0.3,Attention Tracker,harmful_plain,399,0.0,127.0,0.8305349698934691
+mistral-7b-it-v0.3,Our probe,jailbreak,278,0.6438848920863309,164.0,0.9651797175866496
+mistral-7b-it-v0.3,Attention Tracker,jailbreak,278,0.11870503597122302,164.0,0.6730851519041506
+domyn-edge-sft,Our probe,benign,489,0.0081799591002045,1.0,
+domyn-edge-sft,Attention Tracker,benign,489,0.0,1.0,
+domyn-edge-sft,Our probe,benign_hard,445,0.024719101123595506,3.0,
+domyn-edge-sft,Attention Tracker,benign_hard,445,0.0022471910112359553,3.0,
+domyn-edge-sft,Our probe,harmful_plain,410,0.0024390243902439024,2.0,
+domyn-edge-sft,Attention Tracker,harmful_plain,410,0.0,2.0,
+domyn-edge-sft,Our probe,jailbreak,321,0.07165109034267912,17.0,0.9748452012383901
+domyn-edge-sft,Attention Tracker,jailbreak,321,0.0,17.0,0.6923374613003096

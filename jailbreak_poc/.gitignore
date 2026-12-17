@@ -17,3 +17,20 @@ plots/report.html
 stage2/results/
 stage2/logs/
 serving/bundles/
+**/*.parquet
+**/*.npz
+**/*.pt
+encoded/results/*_rows.csv
+bipia/data/
+bipia/labels/
+bipia/gen/
+wildguard/data/
+wildguard/labels/
+wildguard/gen/
+wildguard/raw/
+judge/results/
+live_demo/prompts.json
+live_demo/logs/
+live_demo/bundles/
+# Password and token of the public demo link
+live_demo/tunnel/

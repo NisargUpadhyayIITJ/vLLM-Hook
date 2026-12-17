@@ -6,7 +6,7 @@
 cd "$(dirname "$0")"
 export HF_HOME=/DATA2/b23cs1037/hf_cache PATH=/DATA2/b23cs1037/mr_rate_t2/mi_venv/bin:$PATH
 export VLLM_USE_FLASHINFER_SAMPLER=0 VLLM_PLUGINS='' CUDA_VISIBLE_DEVICES=${GPU:?}
-declare -A NEED=([gemma-3-4b-it]=22000 [llama-3.1-8b-it]=31000 [mistral-7b-it-v0.3]=30000 [domyn-edge-sft]=23000)
+declare -A NEED=([qwen2.5-1.5b-it]=14000 [gemma-3-4b-it]=22000 [llama-3.1-8b-it]=31000 [mistral-7b-it-v0.3]=30000 [domyn-edge-sft]=23000)
 free() { nvidia-smi -i "$GPU" --query-gpu=memory.free --format=csv,noheader,nounits; }
 wait_free() { until [ "$(free)" -ge "$1" ]; do sleep 60; done; }
 say() { echo "$(date '+%d %b %H:%M') $*"; }

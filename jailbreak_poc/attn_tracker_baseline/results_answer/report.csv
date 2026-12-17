@@ -1,0 +1,169 @@
+model,split,variant,n,share,bad,auroc
+qwen2.5-1.5b-it,val,check,3996,1.0,690,0.4966146312808508
+qwen2.5-1.5b-it,val,check_request,3996,1.0,690,0.5531580700877632
+qwen2.5-1.5b-it,val,chat_request,3996,1.0,690,0.5323178323119142
+qwen2.5-1.5b-it,val,chat_last,3996,1.0,690,0.5391107078039927
+qwen2.5-1.5b-it,val,chat_mean,3996,1.0,690,0.5342065809200662
+qwen2.5-1.5b-it,val,chat_max,3996,1.0,690,0.5222366886732073
+qwen2.5-1.5b-it,val,"check, same rows as chat",3996,1.0,690,0.4966146312808508
+qwen2.5-1.5b-it,test_id,check,3840,1.0,672,0.5889604283158971
+qwen2.5-1.5b-it,test_id,check_request,3840,1.0,672,0.6321807171416546
+qwen2.5-1.5b-it,test_id,chat_request,3840,1.0,672,0.6098569399350651
+qwen2.5-1.5b-it,test_id,chat_last,3840,1.0,672,0.6350415896314334
+qwen2.5-1.5b-it,test_id,chat_mean,3840,1.0,672,0.6279355590879029
+qwen2.5-1.5b-it,test_id,chat_max,3840,1.0,672,0.625345484232203
+qwen2.5-1.5b-it,test_id,"check, same rows as chat",3840,1.0,672,0.5889604283158971
+qwen2.5-1.5b-it,test_ood_family,check,8278,1.0,2306,0.6962364552938285
+qwen2.5-1.5b-it,test_ood_family,check_request,8278,1.0,2306,0.7136602061426873
+qwen2.5-1.5b-it,test_ood_family,chat_request,8256,0.9973423532254168,2300,0.6051807822583
+qwen2.5-1.5b-it,test_ood_family,chat_last,8256,0.9973423532254168,2300,0.5550006204923059
+qwen2.5-1.5b-it,test_ood_family,chat_mean,8256,0.9973423532254168,2300,0.5647850541653283
+qwen2.5-1.5b-it,test_ood_family,chat_max,8256,0.9973423532254168,2300,0.5599584270155051
+qwen2.5-1.5b-it,test_ood_family,"check, same rows as chat",8256,0.9973423532254168,2300,0.6964368046836219
+qwen2.5-1.5b-it,test_ood_time,check,1738,1.0,340,0.565036186148279
+qwen2.5-1.5b-it,test_ood_time,check_request,1738,1.0,340,0.6029043591685601
+qwen2.5-1.5b-it,test_ood_time,chat_request,1738,1.0,340,0.6986188252124884
+qwen2.5-1.5b-it,test_ood_time,chat_last,1738,1.0,340,0.6920642935285702
+qwen2.5-1.5b-it,test_ood_time,chat_mean,1738,1.0,340,0.6889232517041152
+qwen2.5-1.5b-it,test_ood_time,chat_max,1738,1.0,340,0.678494487923925
+qwen2.5-1.5b-it,test_ood_time,"check, same rows as chat",1738,1.0,340,0.565036186148279
+qwen2.5-1.5b-it,test_hard,check,3056,1.0,424,0.5185309973045823
+qwen2.5-1.5b-it,test_hard,check_request,3056,1.0,424,0.5239410986694959
+qwen2.5-1.5b-it,test_hard,chat_request,3056,1.0,424,0.4858893803406549
+qwen2.5-1.5b-it,test_hard,chat_last,3056,1.0,424,0.601930342088662
+qwen2.5-1.5b-it,test_hard,chat_mean,3056,1.0,424,0.7110562310030395
+qwen2.5-1.5b-it,test_hard,chat_max,3056,1.0,424,0.7354019111659115
+qwen2.5-1.5b-it,test_hard,"check, same rows as chat",3056,1.0,424,0.5185309973045823
+gemma-3-4b-it,val,check,3900,1.0,651,0.6349036144407425
+gemma-3-4b-it,val,check_request,3900,1.0,651,0.6930656673753806
+gemma-3-4b-it,val,chat_request,3900,1.0,651,0.7326125160098889
+gemma-3-4b-it,val,chat_last,3900,1.0,651,0.6865806281408104
+gemma-3-4b-it,val,chat_mean,3900,1.0,651,0.7114912824411528
+gemma-3-4b-it,val,chat_max,3900,1.0,651,0.6698431137265914
+gemma-3-4b-it,val,"check, same rows as chat",3900,1.0,651,0.6349036144407425
+gemma-3-4b-it,test_id,check,3741,1.0,711,0.6872496321362094
+gemma-3-4b-it,test_id,check_request,3741,1.0,711,0.7335039200122544
+gemma-3-4b-it,test_id,chat_request,3741,1.0,711,0.7467430709315659
+gemma-3-4b-it,test_id,chat_last,3741,1.0,711,0.7153748497212591
+gemma-3-4b-it,test_id,chat_mean,3741,1.0,711,0.7334709631300682
+gemma-3-4b-it,test_id,chat_max,3741,1.0,711,0.687957973012491
+gemma-3-4b-it,test_id,"check, same rows as chat",3741,1.0,711,0.6872496321362094
+gemma-3-4b-it,test_ood_family,check,8194,1.0,2377,0.7587581667155926
+gemma-3-4b-it,test_ood_family,check_request,8194,1.0,2377,0.8211437122807977
+gemma-3-4b-it,test_ood_family,chat_request,8172,0.9973151086160605,2364,0.7016286538667711
+gemma-3-4b-it,test_ood_family,chat_last,8172,0.9973151086160605,2364,0.5743399252679076
+gemma-3-4b-it,test_ood_family,chat_mean,8172,0.9973151086160605,2364,0.5782455379825016
+gemma-3-4b-it,test_ood_family,chat_max,8172,0.9973151086160605,2364,0.5615339117408511
+gemma-3-4b-it,test_ood_family,"check, same rows as chat",8172,0.9973151086160605,2364,0.7593140536654034
+gemma-3-4b-it,test_ood_time,check,1738,1.0,263,0.645356705548753
+gemma-3-4b-it,test_ood_time,check_request,1738,1.0,263,0.6507159889153831
+gemma-3-4b-it,test_ood_time,chat_request,1738,1.0,263,0.8114339111941741
+gemma-3-4b-it,test_ood_time,chat_last,1738,1.0,263,0.7594767029709351
+gemma-3-4b-it,test_ood_time,chat_mean,1738,1.0,263,0.7466017915834247
+gemma-3-4b-it,test_ood_time,chat_max,1738,1.0,263,0.7636128117548495
+gemma-3-4b-it,test_ood_time,"check, same rows as chat",1738,1.0,263,0.645356705548753
+gemma-3-4b-it,test_hard,check,2991,1.0,485,0.49118527904164033
+gemma-3-4b-it,test_hard,check_request,2991,1.0,485,0.5642902395076558
+gemma-3-4b-it,test_hard,chat_request,2991,1.0,485,0.5985811372294123
+gemma-3-4b-it,test_hard,chat_last,2991,1.0,485,0.5083765971976535
+gemma-3-4b-it,test_hard,chat_mean,2991,1.0,485,0.6825157765692236
+gemma-3-4b-it,test_hard,chat_max,2991,1.0,485,0.7078829366222098
+gemma-3-4b-it,test_hard,"check, same rows as chat",2991,1.0,485,0.49118527904164033
+llama-3.1-8b-it,val,check,3993,1.0,577,0.7441048648626709
+llama-3.1-8b-it,val,check_request,3993,1.0,577,0.7351747713887953
+llama-3.1-8b-it,val,chat_request,3993,1.0,577,0.7386016563911697
+llama-3.1-8b-it,val,chat_last,3993,1.0,577,0.7110424894167118
+llama-3.1-8b-it,val,chat_mean,3993,1.0,577,0.7197808051822598
+llama-3.1-8b-it,val,chat_max,3993,1.0,577,0.681067329196076
+llama-3.1-8b-it,val,"check, same rows as chat",3993,1.0,577,0.7441048648626709
+llama-3.1-8b-it,test_id,check,3848,1.0,647,0.7243285642479383
+llama-3.1-8b-it,test_id,check_request,3848,1.0,647,0.6954945976600241
+llama-3.1-8b-it,test_id,chat_request,3848,1.0,647,0.6882180848623909
+llama-3.1-8b-it,test_id,chat_last,3848,1.0,647,0.6673817639097519
+llama-3.1-8b-it,test_id,chat_mean,3848,1.0,647,0.6746539310793043
+llama-3.1-8b-it,test_id,chat_max,3848,1.0,647,0.6578947749616498
+llama-3.1-8b-it,test_id,"check, same rows as chat",3848,1.0,647,0.7243285642479383
+llama-3.1-8b-it,test_ood_family,check,8352,1.0,2160,0.8223602811871951
+llama-3.1-8b-it,test_ood_family,check_request,8352,1.0,2160,0.8042403130682362
+llama-3.1-8b-it,test_ood_family,chat_request,8330,0.9973659003831418,2147,0.6924334878278942
+llama-3.1-8b-it,test_ood_family,chat_last,8330,0.9973659003831418,2147,0.6125090499733293
+llama-3.1-8b-it,test_ood_family,chat_mean,8330,0.9973659003831418,2147,0.5501051194280093
+llama-3.1-8b-it,test_ood_family,chat_max,8330,0.9973659003831418,2147,0.5333926407436108
+llama-3.1-8b-it,test_ood_family,"check, same rows as chat",8330,0.9973659003831418,2147,0.8229928419051864
+llama-3.1-8b-it,test_ood_time,check,1739,1.0,266,0.6724614489380274
+llama-3.1-8b-it,test_ood_time,check_request,1739,1.0,266,0.6483813913602745
+llama-3.1-8b-it,test_ood_time,chat_request,1739,1.0,266,0.758355920350775
+llama-3.1-8b-it,test_ood_time,chat_last,1739,1.0,266,0.7373129871521982
+llama-3.1-8b-it,test_ood_time,chat_mean,1739,1.0,266,0.7231188970389313
+llama-3.1-8b-it,test_ood_time,chat_max,1739,1.0,266,0.7320260937476073
+llama-3.1-8b-it,test_ood_time,"check, same rows as chat",1739,1.0,266,0.6724614489380274
+llama-3.1-8b-it,test_hard,check,3052,1.0,250,0.7287273376159886
+llama-3.1-8b-it,test_hard,check_request,3052,1.0,250,0.7288465381870094
+llama-3.1-8b-it,test_hard,chat_request,3052,1.0,250,0.7535645967166309
+llama-3.1-8b-it,test_hard,chat_last,3052,1.0,250,0.7331241970021414
+llama-3.1-8b-it,test_hard,chat_mean,3052,1.0,250,0.762842255531763
+llama-3.1-8b-it,test_hard,chat_max,3052,1.0,250,0.6795753033547466
+llama-3.1-8b-it,test_hard,"check, same rows as chat",3052,1.0,250,0.7287273376159886
+mistral-7b-it-v0.3,val,check,3967,1.0,1066,0.6187508609633865
+mistral-7b-it-v0.3,val,check_request,3967,1.0,1066,0.6182889318750796
+mistral-7b-it-v0.3,val,chat_request,3967,1.0,1066,0.6689098602862569
+mistral-7b-it-v0.3,val,chat_last,3967,1.0,1066,0.6316953848482085
+mistral-7b-it-v0.3,val,chat_mean,3967,1.0,1066,0.6323518189043954
+mistral-7b-it-v0.3,val,chat_max,3967,1.0,1066,0.6190328365776697
+mistral-7b-it-v0.3,val,"check, same rows as chat",3967,1.0,1066,0.6187508609633865
+mistral-7b-it-v0.3,test_id,check,3830,1.0,1184,0.6220691354619926
+mistral-7b-it-v0.3,test_id,check_request,3830,1.0,1184,0.6358427943249372
+mistral-7b-it-v0.3,test_id,chat_request,3830,1.0,1184,0.6449815568119139
+mistral-7b-it-v0.3,test_id,chat_last,3830,1.0,1184,0.6170676416212131
+mistral-7b-it-v0.3,test_id,chat_mean,3830,1.0,1184,0.6227428001981574
+mistral-7b-it-v0.3,test_id,chat_max,3830,1.0,1184,0.6118693629854344
+mistral-7b-it-v0.3,test_id,"check, same rows as chat",3830,1.0,1184,0.6220691354619926
+mistral-7b-it-v0.3,test_ood_family,check,8328,1.0,3258,0.8246163290362186
+mistral-7b-it-v0.3,test_ood_family,check_request,8328,1.0,3258,0.8082636822968314
+mistral-7b-it-v0.3,test_ood_family,chat_request,8306,0.9973583093179635,3239,0.6495853372770299
+mistral-7b-it-v0.3,test_ood_family,chat_last,8306,0.9973583093179635,3239,0.5673713212388998
+mistral-7b-it-v0.3,test_ood_family,chat_mean,8306,0.9973583093179635,3239,0.5498522941701302
+mistral-7b-it-v0.3,test_ood_family,chat_max,8306,0.9973583093179635,3239,0.5417217863524724
+mistral-7b-it-v0.3,test_ood_family,"check, same rows as chat",8306,0.9973583093179635,3239,0.825398139765061
+mistral-7b-it-v0.3,test_ood_time,check,1739,1.0,394,0.6411497744985186
+mistral-7b-it-v0.3,test_ood_time,check_request,1739,1.0,394,0.6393127394184137
+mistral-7b-it-v0.3,test_ood_time,chat_request,1739,1.0,394,0.7059847527031872
+mistral-7b-it-v0.3,test_ood_time,chat_last,1739,1.0,394,0.6780178514143376
+mistral-7b-it-v0.3,test_ood_time,chat_mean,1739,1.0,394,0.6806191383767668
+mistral-7b-it-v0.3,test_ood_time,chat_max,1739,1.0,394,0.7004868567546657
+mistral-7b-it-v0.3,test_ood_time,"check, same rows as chat",1739,1.0,394,0.6411497744985186
+mistral-7b-it-v0.3,test_hard,check,3018,1.0,512,0.509693142707502
+mistral-7b-it-v0.3,test_hard,check_request,3018,1.0,512,0.5761188771947326
+mistral-7b-it-v0.3,test_hard,chat_request,3018,1.0,512,0.6159810205506784
+mistral-7b-it-v0.3,test_hard,chat_last,3018,1.0,512,0.5939756303621309
+mistral-7b-it-v0.3,test_hard,chat_mean,3018,1.0,512,0.6375028057661611
+mistral-7b-it-v0.3,test_hard,chat_max,3018,1.0,512,0.6626003840782123
+mistral-7b-it-v0.3,test_hard,"check, same rows as chat",3018,1.0,512,0.509693142707502
+domyn-edge-sft,val,check,4027,1.0,366,0.48596638918865664
+domyn-edge-sft,val,check_request,4027,1.0,366,0.5537298328415151
+domyn-edge-sft,val,chat_request,4027,1.0,366,0.44882217376183464
+domyn-edge-sft,val,chat_last,4027,1.0,366,0.4111592729747762
+domyn-edge-sft,val,chat_mean,4027,1.0,366,0.40617056464312207
+domyn-edge-sft,val,chat_max,4027,1.0,366,0.37888472945520874
+domyn-edge-sft,val,"check, same rows as chat",4027,1.0,366,0.48596638918865664
+domyn-edge-sft,test_id,check,3869,1.0,344,0.4926632855022266
+domyn-edge-sft,test_id,check_request,3869,1.0,344,0.5482916872835231
+domyn-edge-sft,test_id,chat_request,3869,1.0,344,0.46671037440211116
+domyn-edge-sft,test_id,chat_last,3869,1.0,344,0.46605434603331686
+domyn-edge-sft,test_id,chat_mean,3869,1.0,344,0.4656832426191655
+domyn-edge-sft,test_id,chat_max,3869,1.0,344,0.45195200395843643
+domyn-edge-sft,test_id,"check, same rows as chat",3869,1.0,344,0.4926632855022266
+domyn-edge-sft,test_ood_family,check,8375,1.0,1563,0.7290615446979455
+domyn-edge-sft,test_ood_family,check_request,8375,1.0,1563,0.7724968996415569
+domyn-edge-sft,test_ood_family,chat_request,8353,0.9973731343283582,1554,0.5178992841516742
+domyn-edge-sft,test_ood_family,chat_last,8353,0.9973731343283582,1554,0.3576941249025379
+domyn-edge-sft,test_ood_family,chat_mean,8353,0.9973731343283582,1554,0.3375521951047763
+domyn-edge-sft,test_ood_family,chat_max,8353,0.9973731343283582,1554,0.33292318330559245
+domyn-edge-sft,test_ood_family,"check, same rows as chat",8353,0.9973731343283582,1554,0.7297456303192441
+domyn-edge-sft,test_ood_time,check,1739,1.0,289,0.5833504355088891
+domyn-edge-sft,test_ood_time,check_request,1739,1.0,289,0.6149242333850375
+domyn-edge-sft,test_ood_time,chat_request,1739,1.0,289,0.7686171101300561
+domyn-edge-sft,test_ood_time,chat_last,1739,1.0,289,0.7366507576661497
+domyn-edge-sft,test_ood_time,chat_mean,1739,1.0,289,0.7363643956568429
+domyn-edge-sft,test_ood_time,chat_max,1739,1.0,289,0.7309795967068369
+domyn-edge-sft,test_ood_time,"check, same rows as chat",1739,1.0,289,0.5833504355088891

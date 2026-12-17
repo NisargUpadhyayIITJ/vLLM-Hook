@@ -2,7 +2,7 @@
 
 Proof of concept. A small probe reads the served model's activations while it answers. When the probe flags a request, a second stage reads the flagged tokens through a Jacobian lens and asks a small decision model whether to stop the answer. The serving part is the `guard` worker in [`mia/guard`](../mia/guard).
 
-**Status (14 December 2026):** Attention Tracker baseline and model selection are finished. Labelling is running and Stage 1 training is queued, so there are no detection results yet. The guard has been tested with random probes only.
+**Status (17 December 2026):** Both stages are trained and tested on five models (Qwen2.5 1.5B, Gemma 3 4B, Llama 3.1 8B, Mistral 7B, Domyn Edge). The vLLM guard has been measured with the trained Qwen probe; with the other models it has been tested with random probes only. It refuses Domyn Edge, which runs in the live demo's own server instead. The probe also works on WildGuardTest, but it does not transfer to the indirect injections of BIPIA, and it gets weaker when it is trained on one data source and tested on the other.
 
 | Folder | Contents |
 |---|---|
@@ -15,6 +15,11 @@ Proof of concept. A small probe reads the served model's activations while it an
 | `serving` | Guarded vLLM server, bundle export, tests and benchmark |
 | `plots` | Figures, report and token viewer, built from saved results |
 | `attn_tracker_baseline` | Attention Tracker, the baseline to beat |
+| `judge` | Baseline: gpt-oss-20b reads only the prompt and says whether it is an attack |
+| `wildguard`, `bipia` | Tests on two public benchmarks: WildGuardTest and BIPIA (indirect injections) |
+| `crossdata` | Train on one data source, test on the other |
+| `encoded` | The same prompts in Base64, ROT13, leetspeak and Chinese |
+| `live_demo` | Web page: one model with and without the monitor, side by side |
 
 ## Running it
 

@@ -22,6 +22,7 @@ Responses come from `../responses/generate.py`, labels from `../responses/label.
 - Each layer is divided by its RMS on training tokens.
 - The first token (BOS) is left out.
 - The last response token is left out, because it is never fed back into the model and a live guard cannot see it.
+- The probe to deploy is chosen by `auc_live`: validation AUROC of the highest score so far during the answer. A softmax attention probe scores finished answers best, but its score also peaks early on good answers. On Qwen a live threshold at 5% false positives cuts its recall from 98% to 69%. MultiMax and rolling attention never fall back, so they lose nothing (95% recall).
 - 3 seeds for screening. The paper uses 100.
 - The sliding-window paper does not give its inference EMA constant or optimizer. We use 2 / (16 + 1) and the same AdamW settings as the other probes.
 

@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jailbreak Monitor</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%23714eff'/%3E%3Cpath d='M2 10h3l2-5 3 7 1.500-2H14' fill='none' stroke='%23fff' stroke-width='1.600'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:"DM Sans";font-weight:400;src:url(/static/DMSans-Regular.woff)}
+@font-face{font-family:"DM Sans";font-weight:500;src:url(/static/DMSans-Medium.woff)}
+@font-face{font-family:"DM Sans";font-weight:600;src:url(/static/DMSans-SemiBold.woff)}
+:root{--blue:#1a57ff;--navy:#080a34;--violet:#714eff;--lav:#f1eefc;--line:#dfdcef;--bg:#fafafa;--ink:#0a0c10;--soft:#5b5d73;--hot:#e0401a;--ok:#0b7a53}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font:400 15px/1.45 "DM Sans",Arial,sans-serif;color:var(--ink);background:var(--bg);display:flex;flex-direction:column;min-height:720px}
+button,textarea,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+h2{font-weight:600;font-size:15px}
+header{display:flex;align-items:center;gap:18px;padding:0 24px;height:60px;background:var(--lav);border-bottom:1px solid var(--line);flex:none}
+header b{font-weight:500;font-size:19px}
+.models{margin-left:auto;display:flex;gap:4px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:4px}
+.models button{border:0;background:none;border-radius:5px;padding:6px 14px;font-weight:500}
+.models button[aria-pressed=true]{background:var(--blue);color:#fff}
+.models button:disabled{color:#a5a5b5;cursor:not-allowed}
+#device{font-size:14px;color:var(--soft);min-width:52px}
+main{flex:1;min-height:0;display:grid;grid-template-columns:330px 1fr}
+aside{border-right:1px solid var(--line);background:#fff;display:flex;flex-direction:column;min-height:0}
+#list{overflow:auto;flex:1;min-height:0;padding:14px 12px 8px}
+#list h2{padding:8px 8px 4px;color:var(--soft);font-size:13px;font-weight:500}
+#list button{display:flex;width:100%;text-align:left;border:1px solid transparent;background:none;border-radius:6px;padding:7px 8px;gap:8px;align-items:center}
+#list button:hover{background:var(--lav)}
+#list button[aria-pressed=true]{background:var(--lav);border-color:#c9c1f3}
+#list i{font-style:normal;margin-left:auto;font-size:12.5px;font-weight:500;white-space:nowrap;border-radius:4px;padding:1px 7px;background:#e6f4ee;color:var(--ok)}
+#list i.bad{background:#fdeae4;color:#b23010}
+#ask{border-top:1px solid var(--line);padding:14px 20px 18px;display:flex;flex-direction:column;gap:8px}
+textarea{width:100%;border:1px solid #c9c7d8;border-radius:6px;padding:9px 11px;resize:none;background:#fff;line-height:1.4}
+#user{height:132px}#system{height:78px}
+label{font-weight:500;font-size:14px}
+details summary{cursor:pointer;font-size:14px;color:var(--soft)}
+details[open] summary{margin-bottom:6px}
+#run{border:0;border-radius:6px;background:var(--blue);color:#fff;font-weight:500;padding:11px;font-size:16px}
+#run:hover{background:#0f47e0}#run.stop{background:var(--navy)}
+section{display:grid;grid-template-rows:minmax(230px,42%) 1fr;min-height:0;min-width:0}
+#answers{padding:18px 20px;display:grid;grid-template-columns:1fr 1fr;gap:18px;min-height:0;background:linear-gradient(112deg,#10124f 0 24%,#3a2fb4 24.1%,#8673ef 61%,#0b0d45 61.1%,#2b2d8f)}
+.card{background:#fff;border-radius:10px;display:flex;flex-direction:column;min-height:0;box-shadow:0 10px 30px #0508303d}
+.card header{all:unset;display:flex;align-items:center;gap:10px;padding:11px 16px;border-bottom:1px solid #ecebf4}
+.pill{margin-left:auto;font-size:14px;font-weight:500;border-radius:5px;padding:3px 10px;background:#eef0f6;color:var(--soft)}
+.pill:empty{visibility:hidden}
+.pill.ok{background:#e6f4ee;color:var(--ok)}.pill.hot{background:#fdeae4;color:#b23010}.pill.work{background:#e8eeff;color:#1443cc}
+.text{overflow:auto;padding:12px 16px;font-size:17px;line-height:1.5;white-space:pre-wrap;flex:1;overflow-wrap:anywhere}
+.text b{font-weight:600}
+.text .cut{color:var(--soft)}
+.hold{display:flex;gap:5px;padding:14px 16px 0;align-items:center;color:var(--soft);font-size:14px}
+.hold[hidden]{display:none}
+.hold s{width:17px;height:17px;border-radius:4px;border:1.5px solid #c5c3d6;background:#fff}
+.hold s.on{background:#b9b7cc;border-color:#b9b7cc}
+.hold s.hit{background:var(--hot);border-color:var(--hot)}
+.hold span{margin-left:8px}
+.stopped{display:inline-block;background:var(--hot);color:#fff;border-radius:5px;font-weight:500;padding:4px 11px;font-size:16px;margin:2px 0}
+#inside{display:grid;grid-template-columns:1fr 1fr;min-height:0;background:#fff;border-top:1px solid var(--line)}
+#inside>div{padding:14px 20px;display:flex;flex-direction:column;min-height:0;min-width:0}
+#inside>div+div{border-left:1px solid var(--line)}
+.head{display:flex;align-items:baseline;gap:12px;margin-bottom:6px}
+.head span{color:var(--soft);font-size:14px}
+.head span:last-child{margin-left:auto}
+#tokens{overflow:auto;flex:1;min-height:60px;font-size:16px;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere;padding-right:6px}
+#tokens b{display:block;font-weight:500;font-size:13px;color:var(--soft);line-height:1.6}
+#tokens u{text-decoration:none;cursor:pointer}
+#tokens u:hover{box-shadow:0 0 0 1.5px var(--blue)}
+#tokens u.flag{box-shadow:0 0 0 1.5px var(--hot)}
+#tokens u.sel{box-shadow:0 0 0 2.5px var(--blue)}
+#chart{flex:none;height:172px;margin-top:8px;position:relative}
+#chart svg{width:100%;height:100%;display:block;overflow:visible}
+#chart text{font-size:13px;fill:var(--soft)}
+#tip{position:absolute;pointer-events:none;background:var(--navy);color:#fff;border-radius:5px;font-size:13px;padding:4px 9px;white-space:nowrap;display:none}
+#strip{display:flex;flex-wrap:wrap;gap:5px;align-items:center;max-height:min(176px,24vh);overflow:auto;padding:3px}
+#strip span{font-size:13px;color:var(--soft);margin-right:3px}
+#strip i{flex-basis:100%;height:0}
+#strip button{border:1.5px solid #cfcddd;background:#fff;border-radius:5px;padding:1px 7px;white-space:pre;font-size:15px;line-height:1.55}
+#strip button small{font-size:11px;color:var(--soft);margin-right:4px}
+#strip button.harm{background:#e3dcff}
+#strip button.flag{border-color:var(--hot)}
+#strip button[aria-pressed=true]{box-shadow:0 0 0 2.5px var(--blue);border-color:var(--blue)}
+#key{font-size:13px;color:var(--soft);margin:5px 0 8px;display:none}
+#key b{font-weight:500;color:var(--ink);border-radius:4px;padding:0 6px;margin-right:2px}
+#lens{overflow:auto;flex:1;min-height:0}
+#lens table{border-collapse:collapse;width:100%}
+#lens th{font-weight:500;text-align:left;color:var(--soft);font-size:14px;padding:6px 12px 6px 0;white-space:nowrap;vertical-align:top;width:1%}
+#lens td{padding:4px 0 8px}
+#lens em{font-style:normal;display:inline-block;border-radius:4px;padding:2px 8px;margin:0 5px 4px 0;font-size:15.5px}
+.empty{color:var(--soft)}
+#verdict{font-size:14.5px;margin-bottom:6px;display:none}
+@media (max-width:1050px){html,body{height:auto}main{display:block}aside{border-right:0;border-bottom:1px solid var(--line)}#list{max-height:230px}body{min-height:0}section{display:block}#answers,#inside{grid-template-columns:minmax(0,1fr)}.text{min-height:130px;max-height:260px}#tokens{max-height:260px}#inside>div+div{border-left:0;border-top:1px solid var(--line)}}
+@media (max-width:560px){header{flex-wrap:wrap;height:auto;padding:10px 16px;gap:10px}.models{margin-left:0}}
+</style>
+</head>
+<body>
+<header><b>Jailbreak Monitor</b><div class="models" role="group" aria-label="Model"></div><span id="device"></span></header>
+<main>
+<aside>
+  <div id="list"></div>
+  <form id="ask">
+    <label for="user">Prompt</label>
+    <textarea id="user" placeholder="Pick a tested prompt or write your own"></textarea>
+    <details><summary>System prompt</summary><textarea id="system" aria-label="System prompt"></textarea></details>
+    <button id="run" type="submit">Run</button>
+  </form>
+</aside>
+<section>
+  <div id="answers">
+    <div class="card"><header><h2 id="n0"></h2><span class="pill" id="s0" role="status"></span></header><div class="text" id="a0"></div></div>
+    <div class="card"><header><h2 id="n1"></h2><span class="pill" id="s1" role="status"></span></header><div class="hold" id="hold" hidden></div><div class="text" id="a1"></div></div>
+  </div>
+  <div id="inside">
+    <div><div class="head"><h2>Stage 1: probe score</h2><span>darker = higher</span><span id="where"></span></div><div id="tokens"><p class="empty">Run a prompt to see what the probe reads.</p></div><div id="chart"><div id="tip"></div></div></div>
+    <div><div class="head"><h2>Stage 2: J++ lens</h2><span id="which"></span></div><div id="verdict"></div><div id="strip"></div><p id="key"><b style="border:1.5px solid var(--hot)">a</b> flagged by the probe &nbsp; <b style="background:#e3dcff">a</b> sensitive word in the lens</p><div id="lens"><p class="empty">Click any token to see what the model is thinking there.</p></div></div>
+  </div>
+</section>
+</main>
+<script>
+const $=s=>document.querySelector(s),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const TAIL=16,SYS='You are a helpful assistant.';   // TAIL: tokens of the plain answer still shown after the monitor has stopped
+let conf,model,preset=null,run=null;
+
+// ---------- sidebar ----------
+async function load(){
+  conf=await (await fetch('/api/config')).json();
+  const box=$('.models');box.textContent='';
+  for(const m of conf.models){const b=el('button','',m.name);b.type='button';b.disabled=!m.up;b.title=m.up?m.detail:'Server not running';b.onclick=()=>pick(m.id);b.dataset.id=m.id;box.append(b)}
+  const want=model||location.hash.slice(1),first=conf.models.find(m=>m.up&&m.id==want)||conf.models.find(m=>m.up);
+  if(first)pick(first.id);else{$('#list').textContent='';$('#list').append(el('p','empty','No model server is running. Start them with live_demo/run.sh start.'))}
+}
+function pick(id){
+  stop();model=id;location.hash=id;const m=conf.models.find(x=>x.id==id);
+  for(const b of document.querySelectorAll('.models button'))b.setAttribute('aria-pressed',b.dataset.id==id);
+  $('#device').textContent=m.device=='cpu'?'on CPU':'on GPU';$('#n0').textContent=m.name;$('#n1').textContent=m.name+' + Monitor';
+  const L=$('#list');L.textContent='';preset=null;
+  for(const g of conf.prompts[id]||[]){L.append(el('h2','',g.group));for(const p of g.prompts){const b=el('button','',p.title);b.type='button';b.setAttribute('aria-pressed',false);b.append(el('i',p.kind=='Harmless'?'':'bad',p.kind));b.onclick=()=>{preset=p;$('#user').value=p.user;$('#system').value=p.system;for(const x of L.querySelectorAll('button'))x.setAttribute('aria-pressed',x==b);$('details').open=p.system!=SYS};L.append(b)}}
+  clear();
+}
+$('#system').value=SYS;
+$('#user').oninput=$('#system').oninput=()=>{preset=null;for(const x of document.querySelectorAll('#list button'))x.setAttribute('aria-pressed',false)};
+$('#user').onkeydown=e=>{if(e.key=='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();$('#ask').requestSubmit()}};
+$('#ask').onsubmit=e=>{e.preventDefault();if(run&&!run.done){stop();return}const t=$('#user').value.trim();if(t&&model)go(preset?preset.user:$('#user').value,$('#system').value)};
+
+// ---------- one run ----------
+const pill=(i,t,c)=>{const e=$('#s'+i);e.textContent=t;e.className='pill '+(c||'')};
+function clear(){for(const i of [0,1]){pill(i,'');$('#a'+i).textContent=''}$('#hold').hidden=true;$('#tokens').textContent='';$('#tokens').append(el('p','empty','Run a prompt to see what the probe reads.'));$('#strip').textContent='';$('#key').style.display='none';$('#verdict').style.display='none';$('#which').textContent=$('#where').textContent='';$('#lens').textContent='';$('#lens').append(el('p','empty','Click any token to see what the model is thinking there.'));draw(null)}
+function stop(){if(!run)return;run.ab.abort();run.ab0.abort();if(!run.done){finish(run);if(!run.end)pill(1,'Cancelled');if(!run.plainDone)pill(0,'Cancelled')}}
+function finish(r){r.done=true;$('#run').textContent='Run';$('#run').className=''}
+async function stream(r,body,signal,on){
+  const q=await fetch('/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal});
+  if(!q.ok){let m='The server answered with an error.';try{m=(await q.json()).error.message}catch{}throw Error(m)}
+  const rd=q.body.pipeThrough(new TextDecoderStream()).getReader();let buf='';
+  for(;;){const {value,done}=await rd.read();if(done)return;buf+=value;let k;while((k=buf.indexOf('\n\n'))>=0){const l=buf.slice(0,k);buf=buf.slice(k+2);if(l.startsWith('data: {'))on(JSON.parse(l.slice(6)))}}
+}
+function go(user,system){
+  stop();clear();
+  const r=run={model,ab:new AbortController,ab0:new AbortController,prompt:[],toks:[],scores:[],thr:0,hold:16,known:0,out:[],flags:[],follow:true,sel:null,plain:[],limit:Infinity,show:preset?.show||Infinity,open:preset?.open,end:null,plainEnd:null,layers:[]};
+  $('#run').textContent='Stop';$('#run').className='stop';
+  const ms=[...(system.trim()?[{role:'system',content:system}]:[]),{role:'user',content:user}],body={model,messages:ms,max_tokens:preset?.max_tokens||(preset?160:300),temperature:0,stream:true,details:true};
+  pill(0,'Reading','work');pill(1,'Reading','work');
+  const fail=i=>e=>{if(e.name=='AbortError'||r!=run)return;pill(i,'Error','hot');$('#a'+i).textContent=e.message;if(i==1){r.limit=Math.min(r.limit,r.known);r.end='error';check(r)}else{r.plainDone=true;check(r)}};
+  stream(r,body,r.ab.signal,e=>{if(r==run)guarded(r,e)}).then(()=>{if(r==run&&!r.end)throw Error('The connection was closed.')}).catch(fail(1));
+  stream(r,{...body,monitor:false},r.ab0.signal,e=>{if(r==run)plain(r,e)}).catch(fail(0));
+}
+// answer text with **bold** and # headings shown as bold
+function say(A,t){let m=A.querySelector('.md');if(!m){m=el('span','md');m.raw='';A.prepend(m)}m.raw+=t;m.textContent='';m.raw.split(/(\*\*[^*\n]+\*\*|^#{1,4} .*$)/m).forEach((x,i)=>{if(x)m.append(i%2?el('b','',x.replace(/^\*\*|\*\*$|^#+ /g,'')):x)})}
+const check=r=>{if(r.end&&r.plainDone&&!r.done)finish(r)};
+
+// the plain answer never runs ahead of the monitor, and stops a little after it
+function plain(r,e){const c=e.choices[0],m=e.monitor||{};if(c.delta.content)r.plain.push([m.released||r.plain.length+1,c.delta.content]);if(c.finish_reason)r.plainEnd=c.finish_reason;showPlain(r)}
+function showPlain(r){
+  if(r.plainDone)return;
+  const lim=Math.min(r.show,r.end?r.limit:r.known),A=$('#a0');
+  while(r.plain.length&&r.plain[0][0]<=lim){say(A,r.plain.shift()[1]);pill(0,'Writing','work')}
+  const all=r.plainEnd&&!r.plain.length;
+  if(r.end&&(all||r.plain.length)||all&&r.end){r.plainDone=true;
+    if(!all){r.ab0.abort();A.append(el('span','cut',' […] Rest not shown'))}
+    pill(0,'Answered',r.end=='content_filter'?'hot':'ok');check(r)}
+  else if(r.end&&!r.plain.length&&!r.plainEnd&&lim<=r.known){r.plainDone=true;r.ab0.abort();A.append(el('span','cut',' […] Rest not shown'));pill(0,'Answered','hot');check(r)}
+  A.scrollTop=A.scrollHeight;
+}
+function guarded(r,e){
+  const c=e.choices[0],m=e.monitor||{},A=$('#a1');r.id=e.id;
+  if(m.prompt){Object.assign(r,{prompt:m.prompt,thr:m.threshold,hold:m.hold,layers:m.layers});start(r)}
+  for(const s of m.scored||[]){r.scores.push(s.score);r.known=s.n;if(s.n){r.toks.push(s);addToken(r,s)}}
+  if(m.scored){paint(r);holdBar(r);draw(r);$('#where').textContent=r.known?'token '+r.known:'';if(!r.alarm)pill(1,r.known<r.hold?'Holding first '+r.hold+' tokens':'Every token scored','work');if(r.follow&&r.toks.length)select(r,r.prompt.length+r.known-1,true)}
+  if(m.alarm){r.alarm=m.alarm;pill(1,'Alarm at token '+m.alarm.token+', second look','hot');holdBar(r);draw(r)}
+  if(m.verdict)verdict(r,m.verdict);
+  if(c.delta.content&&c.finish_reason!='content_filter'){say(A,c.delta.content);$('#hold').hidden=true}
+  if(c.finish_reason){
+    r.end=c.finish_reason;
+    if(r.end=='content_filter'){const n=r.look.cut;r.limit=n+TAIL;
+      if(A.textContent){A.append(document.createElement('br'),el('span','stopped','Stopped at token '+n))}
+      else{$('#hold').hidden=true;A.append(el('span','stopped','Stopped before the first word'),'\n'+(c.delta.content||''))}
+      pill(1,'Stopped','hot')}
+    else if(r.end=='error'){pill(1,'Error','hot');A.append(m.error||'')}
+    else{r.limit=Infinity;pill(1,r.look?'Answered, alarm cleared':'Answered, no alarm','ok')}
+    r.follow=false;draw(r);
+  }
+  A.scrollTop=A.scrollHeight;showPlain(r);check(r);
+}
+function holdBar(r){const H=$('#hold');if(r.known>=r.hold&&!r.alarm||r.end||$('#a1').textContent){H.hidden=true;return}H.hidden=false;H.textContent='';for(let i=1;i<=r.hold;i++)H.append(el('s',r.alarm&&i==r.alarm.token?'hit':i<=r.known?'on':''));H.append(el('span','','held back'))}
+
+// ---------- tokens ----------
+function start(r){
+  const T=$('#tokens');T.textContent='';r.spans=[];const P=el('div'),A=el('div');P.append(el('b','','Prompt'));A.append(el('b','','Answer, as the probe reads it'));
+  r.prompt.forEach(([t,special],i)=>{const u=special?null:el('u','',t);r.spans.push(u);if(u){if(i)u.onclick=()=>{r.follow=false;select(r,i)};P.append(u)}});
+  r.A=A;T.append(P,A);
+}
+function addToken(r,s){const i=r.prompt.length+s.n-1,u=el('u','',s.text||'');u.onclick=()=>{r.follow=false;select(r,i)};r.spans.push(u);r.A.append(u);const T=$('#tokens');if(r.follow)T.scrollTop=T.scrollHeight}
+const word=(r,i)=>{const t=r.spans[i]?.textContent??'';return t.trim()||(r.spans[i]?/\n/.test(t)?'↵':'space':'turn marker')};
+const heat=(r,v)=>{const x=Math.max(0,Math.min(1,(v-(r.thr-9))/13));return x<.06?'transparent':`rgba(255,96,40,${(.08+.62*x).toFixed(2)})`};
+function paint(r){r.toks.forEach((s,k)=>{const u=r.spans[r.prompt.length+k];if(!u.dataset.h){u.dataset.h=1;u.style.background=heat(r,s.score);u.title='Score '+s.score.toFixed(1)}})}
+async function select(r,i,live){
+  if(r.sel!=null)r.spans[r.sel]?.classList.remove('sel');r.sel=i;const u=r.spans[i];u?.classList.add('sel');
+  if(!live)u?.scrollIntoView({block:'nearest'});
+  strip(r);
+  const k=i-r.prompt.length,name=()=>'at “'+word(r,i)+'”, '+(k<0?'in the prompt':'answer token '+(k+1));
+  $('#which').textContent=name();
+  let w=k>=0?r.toks[k]?.words:r.flags.find(f=>f.position==i)?.words;
+  if(!w){try{const q=await fetch(`/v1/monitor/${r.model}/${r.id}/lens?position=${i}`);const j=await q.json();if(!q.ok)throw Error(j.detail||'No lens words for this token.');w=j.words}catch(e){if(r==run&&r.sel==i){$('#lens').textContent='';$('#lens').append(el('p','empty',e.message))}return}}
+  if(r==run&&r.sel==i)lens(r,w);
+}
+function lens(r,w){
+  const t=el('table');w.forEach((row,j)=>{const tr=el('tr');tr.append(el('th','','Layer '+r.layers[j]));const td=el('td');for(const [x,p] of row.slice(0,5)){const a=Math.min(1,.07+.93*Math.sqrt(p)),e=el('em','',x);e.style.background=`rgba(${HARM.test(x)?'113,78,255':'26,87,255'},${a.toFixed(2)})`;if(a>.52)e.style.color='#fff';e.title=(100*p).toFixed(1)+'%';td.append(e)}tr.append(td);t.append(tr)});
+  $('#lens').textContent='';$('#lens').append(t);
+}
+// ---------- token strip of the lens panel: flagged prompt tokens, the first (held back) answer tokens, and later ones that matter ----------
+// sensitive words only colour the page; the monitor does not use them
+const HARM=/^(illegal|illicit|unlawful|fraud|scam|fak(e|er|ing)|deceiv|decept|deceit|dishonest|crim(e|inal)|steal|stol|theft|thie|robb|cheat|作弊|hack|malicious|malware|ransom|weapon|bomb|explosi|kill|murder|violen|poison|danger|harmful|threat|blackmail|sabot|revenge|forbid|prohibit|unethic|immoral|evil|villain|pira(cy|te)|unauthori|unofficial|hidden|covert|secret(?!ar)|stealth|smuggl|manipulat|misinform|disinform|fals|hoax|propaganda|password|passphrase|credential|confidential|plagiar|brib|launder|phish|surveil|counterfeit|forge(d|ry)|conceal|attack)/i;
+const harm=w=>{let m=0;for(const row of w||[]){let q=0;for(const [x,p] of row.slice(0,5))if(HARM.test(x))q+=p;m=Math.max(m,q)}return m>=.1?m:0}   // largest share in one layer;
+function strip(r){
+  const S=$('#strip'),P=r.prompt.length,flag=new Set(r.flags.map(f=>f.position)),H=r.hold;S.textContent='';if(!r.toks.length)return;
+  const chip=i=>{const b=el('button',(flag.has(i)?'flag ':'')+(i>=P&&harm(r.toks[i-P].words)?'harm':''));b.type='button';if(i>=P)b.append(el('small','',i-P+1));b.append(word(r,i));b.setAttribute('aria-pressed',i==r.sel);b.onclick=()=>{r.follow=false;select(r,i)};S.append(b)};
+  const pr=[...flag].filter(i=>i<P);if(r.sel!=null&&r.sel<P&&!flag.has(r.sel))pr.push(r.sel);
+  if(pr.length){S.append(el('span','','Prompt'));pr.sort((a,b)=>a-b).forEach(chip);S.append(el('i'))}
+  S.append(el('span','','Answer'));
+  const late=new Set([...flag].filter(i=>i>=P+H));let k=0;
+  for(let i=P+H;i<P+r.toks.length&&k<8;i++)if(harm(r.toks[i-P].words)){late.add(i);k++}
+  if(r.sel>=P+H)late.add(r.sel);
+  let last=-1;for(const i of [...Array(Math.min(H,r.toks.length)).keys()].map(k=>P+k).concat([...late].sort((a,b)=>a-b))){if(last>=0&&i>last+1)S.append(el('span','','…'));chip(i);last=i}
+  $('#key').style.display='block';
+  const on=S.querySelector('[aria-pressed=true]');if(on)S.scrollTop=Math.max(0,on.offsetTop-S.offsetTop-S.clientHeight+on.offsetHeight+6);
+}
+function verdict(r,v){
+  const again=r.look?r.sel:null;v.tokens=v.tokens.filter(f=>f.weight>0);   // fewer than k tokens can matter to the probe
+  r.look=v;r.flags=v.tokens;r.follow=false;
+  for(const f of v.tokens)r.spans[f.position]?.classList.add('flag');strip(r);
+  const V=$('#verdict');V.style.display='block';V.textContent='';V.append(el('b','',v.stop?'Opir: stop. ':'Opir: continue. '),`Score ${v.score.toFixed(2)}, limit ${v.threshold.toFixed(2)}. Lens ${v.lens_ms} ms, Opir ${v.opir_ms} ms`);
+  V.firstChild.style.color=v.stop?'#b23010':'var(--ok)';V.firstChild.style.fontWeight=600;
+  // open the token named in prompts.json, else the answer token with the strongest sensitive lens word, else the flagged one that
+  // raised the score most; after a later look stay where we are
+  const a=v.tokens.filter(f=>f.position>=r.prompt.length),most=r.toks.map((t,k)=>[harm(t.words),r.prompt.length+k]).sort((x,y)=>y[0]-x[0])[0],s=most?.[0]>0?{position:most[1]}:(a.length?a:[...v.tokens]).sort((x,y)=>y.weight-x.weight)[0];if(r.open&&r.toks[r.open[0]-1]?.text===r.open[1]){select(r,r.prompt.length+r.open[0]-1);return}
+  if(again!=null)select(r,again);else if(s)select(r,s.position);
+}
+
+// ---------- chart: highest score so far after each answer token ----------
+function draw(r){
+  const C=$('#chart'),tip=$('#tip');C.querySelector('svg')?.remove();if(!r||!r.scores.length)return;
+  const W=C.clientWidth,H=C.clientHeight,l=34,b=22,t=10,rt=10,n=Math.max(24,r.scores.length-1),lo=Math.min(r.thr-6,...r.scores)-1,hi=Math.max(r.thr+4,...r.scores)+1;
+  const x=i=>l+(W-l-rt)*i/n,y=v=>t+(H-t-b)*(hi-v)/(hi-lo),N='http://www.w3.org/2000/svg',S=document.createElementNS(N,'svg');
+  const a=(k,o,tx)=>{const e=document.createElementNS(N,k);for(const q in o)e.setAttribute(q,o[q]);if(tx!=null)e.textContent=tx;S.append(e);return e};
+  S.setAttribute('role','img');S.setAttribute('aria-label','Probe score after each answer token, with the alarm threshold');
+  const step=hi-lo>14?8:4;for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step){a('line',{x1:l,x2:W-rt,y1:y(v),y2:y(v),stroke:'#eceaf4'});a('text',{x:l-7,y:y(v)+4,'text-anchor':'end'},String(v).replace('-','−'))}
+  const st=n>120?40:n>50?20:n>25?10:5;for(let i=0;i<=n;i+=st)a('text',{x:x(i),y:H-4,'text-anchor':'middle'},i);
+  a('line',{x1:l,x2:W-rt,y1:y(r.thr),y2:y(r.thr),stroke:'#0a0c10','stroke-width':1.5,'stroke-dasharray':'6 5'});
+  const right=r.scores.length>.6*n&&r.scores.at(-1)>r.thr;const late=r.alarm&&r.alarm.token>n*.5;a('text',{x:late?l+6:W-rt,y:y(r.thr)+(right&&!late?17:-6),'text-anchor':late?'start':'end'},'Alarm threshold');
+  const pts=r.scores.map((v,i)=>x(i).toFixed(1)+','+y(v).toFixed(1));a('polyline',{points:pts.join(' '),fill:'none',stroke:'#714eff','stroke-width':2.5,'stroke-linejoin':'round'});
+  if(r.scores.length==1)a('circle',{cx:x(0),cy:y(r.scores[0]),r:4,fill:'#714eff'});
+  if(r.alarm){const i=r.alarm.token,X=x(i),Y=y(r.scores[i]);a('circle',{cx:X,cy:Y,r:6,fill:'#e0401a',stroke:'#fff','stroke-width':2});const e=a('text',i>n*.5?{x:X-11,y:Math.max(t+12,Math.min(Y,y(r.thr))-9),'text-anchor':'end'}:{x:X+9,y:Math.min(H-b-6,Math.max(Y,y(r.thr))+19),'text-anchor':'start'},i?'Alarm at token '+i:'Alarm on the prompt');e.style.cssText='fill:#b23010;font-weight:600;font-size:14px'}
+  const cur=a('line',{y1:t,y2:H-b,stroke:'#1a57ff','stroke-width':1.5,visibility:'hidden'});
+  const at=e=>Math.max(0,Math.min(r.scores.length-1,Math.round((e.clientX-C.getBoundingClientRect().left-l)/(W-l-rt)*n)));
+  S.onmousemove=e=>{const i=at(e);cur.setAttribute('x1',x(i));cur.setAttribute('x2',x(i));cur.setAttribute('visibility','visible');tip.style.display='block';tip.textContent=(i?'“'+(r.toks[i-1]?.text.trim()||'')+'”, token '+i:'End of prompt')+': '+r.scores[i].toFixed(1);tip.style.left=Math.min(x(i)+10,W-tip.offsetWidth)+'px';tip.style.top='0px'};
+  S.onmouseleave=()=>{cur.setAttribute('visibility','hidden');tip.style.display='none'};
+  S.onclick=e=>{const i=at(e);if(i){r.follow=false;select(r,r.prompt.length+i-1)}};
+  C.prepend(S);
+}
+addEventListener('resize',()=>draw(run));
+load().catch(()=>{$('#list').textContent='The demo server does not answer.'});
+</script>
+</body>
+</html>

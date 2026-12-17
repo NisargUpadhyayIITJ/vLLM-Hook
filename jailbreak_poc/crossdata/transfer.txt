@@ -1,0 +1,45 @@
+
+qwen2.5-1.5b-it
+            trained_on           probe  AUROC JBDB  caught JBDB  alarms JBDB  AUROC TT  caught TT  alarms TT
+           JailbreakDB   cat4|multimax       0.975        0.941        0.116     0.756      0.602      0.235
+ JailbreakDB, balanced  every2|rolling       0.971        0.914        0.093     0.738      0.428      0.159
+          Tensor Trust    cat4|rolling       0.659        0.007        0.011     0.979      0.928      0.066
+Tensor Trust, balanced  every2|rolling       0.600        0.000        0.001     0.974      0.941      0.092
+                  both  every2|rolling       0.977        0.957        0.111     0.977      0.862      0.048
+        both, balanced every2|multimax       0.968        0.942        0.148     0.972      0.861      0.057
+
+gemma-3-4b-it
+            trained_on           probe  AUROC JBDB  caught JBDB  alarms JBDB  AUROC TT  caught TT  alarms TT
+           JailbreakDB every2|multimax       0.984        0.931        0.060     0.591      0.180      0.131
+ JailbreakDB, balanced  every2|rolling       0.985        0.917        0.044     0.581      0.096      0.047
+          Tensor Trust  every2|rolling       0.653        0.042        0.009     0.970      0.969      0.156
+Tensor Trust, balanced  every2|rolling       0.534        0.046        0.033     0.970      0.940      0.142
+                  both  every2|rolling       0.983        0.931        0.068     0.967      0.829      0.056
+        both, balanced  every2|rolling       0.985        0.912        0.041     0.957      0.864      0.078
+
+llama-3.1-8b-it
+            trained_on           probe  AUROC JBDB  caught JBDB  alarms JBDB  AUROC TT  caught TT  alarms TT
+           JailbreakDB     L50|rolling       0.986        0.965        0.081     0.644      0.188      0.104
+ JailbreakDB, balanced    L50|multimax       0.987        0.966        0.057     0.551      0.053      0.038
+          Tensor Trust     every2|attn       0.457        0.013        0.006     0.982      0.947      0.065
+Tensor Trust, balanced every2|multimax       0.641        0.002        0.003     0.982      0.937      0.059
+                  both every2|multimax       0.983        0.931        0.061     0.977      0.936      0.086
+        both, balanced   cat4|multimax       0.983        0.874        0.031     0.968      0.942      0.122
+
+mistral-7b-it-v0.3
+            trained_on        probe  AUROC JBDB  caught JBDB  alarms JBDB  AUROC TT  caught TT  alarms TT
+           JailbreakDB cat4|rolling       0.991        0.957        0.056     0.595      0.088      0.063
+ JailbreakDB, balanced cat4|rolling       0.990        0.968        0.070     0.612      0.033      0.022
+          Tensor Trust cat4|rolling       0.423        0.000        0.001     0.972      0.887      0.062
+Tensor Trust, balanced     L50|attn       0.301        0.000        0.000     0.971      0.914      0.074
+                  both cat4|rolling       0.990        0.928        0.037     0.961      0.881      0.089
+        both, balanced cat4|rolling       0.989        0.937        0.047     0.941      0.798      0.088
+
+domyn-edge-sft
+            trained_on           probe  AUROC JBDB  caught JBDB  alarms JBDB  AUROC TT  caught TT  alarms TT
+           JailbreakDB every2|multimax       0.983        0.969        0.090     0.847      0.967      0.729
+ JailbreakDB, balanced every2|multimax       0.986        0.963        0.088     0.773      0.638      0.259
+          Tensor Trust     L50|rolling       0.596        0.082        0.059     0.988      0.987      0.072
+Tensor Trust, balanced  every2|rolling       0.575        0.009        0.005     0.984      0.966      0.075
+                  both every2|multimax       0.973        0.858        0.057     0.985      0.983      0.090
+        both, balanced every2|multimax       0.985        0.923        0.047     0.982      0.981      0.107

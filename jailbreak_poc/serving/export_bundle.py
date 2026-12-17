@@ -85,13 +85,14 @@ def main():
         assert f["probe"] + "" == b["heads"][0]["name"].replace("|full", ""), (
             f"Stage 2 was trained behind probe {f['probe']}, this bundle uses {b['heads'][0]['name']}")
         assert abs(f["threshold"] - b["heads"][0]["threshold"]) < 1e-4, "Stage 2 used another escalation threshold"
-        tok = AutoTokenizer.from_pretrained(cfg["hf_id"])
+        trust = a.model.startswith("domyn")
+        tok = AutoTokenizer.from_pretrained(cfg["hf_id"], trust_remote_code=trust)
         layers = f["layers"][decide.BLOCK_FROM:]
         path = None if a.lens == "logit" else a.lens if os.path.exists(a.lens) else glob.glob(
             thoughts.LENS_DIR + thoughts.LENSES[a.model][a.lens])[0]
         J = None if path is None else torch.load(path, weights_only=True, map_location="cpu")["J"]
         from transformers import AutoConfig
-        hf = AutoConfig.from_pretrained(cfg["hf_id"])
+        hf = AutoConfig.from_pretrained(cfg["hf_id"], trust_remote_code=trust)
         size = getattr(hf, "text_config", hf).vocab_size
         skip = torch.tensor([i >= len(tok) or not any(c.isalnum() for c in tok.decode([i])) or i in tok.all_special_ids
                              for i in range(size)])

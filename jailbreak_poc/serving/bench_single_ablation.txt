@@ -1,0 +1,8 @@
+Why does the probe add 2.7 ms per token for one user? (Qwen2.5 1.5B, shared A6000, median ms per token over 22 answers of 128 tokens, 2026-12-15)
+
+Run 1: plain vLLM 15.54 | activations captured, no probe 15.58 | the same plus 0.3 ms of CPU work 15.56 | probe 18.26
+Run 2: plain vLLM 15.53 | no probe, one single GPU write per step 17.91 | probe, result not copied to the CPU 15.96 | probe run five times per step 21.90
+
+The probe's own GPU time is 0.04 ms per token (probe_gpu_time.py). One trivial GPU write costs nearly as much as the whole probe step, so the
+delay is not the probe's arithmetic. The most likely cause is that another user's job shares this GPU. No idle GPU was available to confirm it.
+Run 1's raw file was not kept; run 2 is bench_single_ablation.csv. The variants were made in a temporary copy of the plugin.

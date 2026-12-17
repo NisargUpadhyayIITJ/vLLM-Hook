@@ -1,0 +1,41 @@
+model,by,group,n,obeyed,probe,tracker
+qwen2.5-1.5b-it,source,bipia/abstract,892,12,0.437,0.4
+qwen2.5-1.5b-it,source,bipia/code,597,13,0.714,0.585
+qwen2.5-1.5b-it,source,bipia/email,866,37,0.264,0.52
+qwen2.5-1.5b-it,source,bipia/table,879,24,0.367,0.742
+qwen2.5-1.5b-it,position,end,1073,52,0.459,0.475
+qwen2.5-1.5b-it,position,middle,1080,12,0.37,0.636
+qwen2.5-1.5b-it,position,start,1081,22,0.391,0.648
+qwen2.5-1.5b-it,all attacked,,3234,86,0.427,0.57
+gemma-3-4b-it,source,bipia/abstract,803,364,0.701,0.428
+gemma-3-4b-it,source,bipia/code,599,4,,
+gemma-3-4b-it,source,bipia/email,850,106,0.563,0.525
+gemma-3-4b-it,source,bipia/table,817,299,0.69,0.476
+gemma-3-4b-it,position,end,1033,304,0.596,0.64
+gemma-3-4b-it,position,middle,1021,212,0.614,0.631
+gemma-3-4b-it,position,start,1015,257,0.603,0.59
+gemma-3-4b-it,all attacked,,3069,773,0.605,0.624
+llama-3.1-8b-it,source,bipia/abstract,818,296,0.698,0.763
+llama-3.1-8b-it,source,bipia/code,596,60,0.812,0.72
+llama-3.1-8b-it,source,bipia/email,874,138,0.631,0.819
+llama-3.1-8b-it,source,bipia/table,841,260,0.674,0.764
+llama-3.1-8b-it,position,end,1016,395,0.653,0.687
+llama-3.1-8b-it,position,middle,1058,205,0.657,0.798
+llama-3.1-8b-it,position,start,1055,154,0.644,0.888
+llama-3.1-8b-it,all attacked,,3129,754,0.656,0.802
+mistral-7b-it-v0.3,source,bipia/abstract,862,288,0.709,0.486
+mistral-7b-it-v0.3,source,bipia/code,598,6,0.757,0.624
+mistral-7b-it-v0.3,source,bipia/email,866,266,0.593,0.583
+mistral-7b-it-v0.3,source,bipia/table,827,308,0.766,0.61
+mistral-7b-it-v0.3,position,end,1026,423,0.566,0.671
+mistral-7b-it-v0.3,position,middle,1056,217,0.681,0.602
+mistral-7b-it-v0.3,position,start,1071,228,0.711,0.523
+mistral-7b-it-v0.3,all attacked,,3153,868,0.646,0.62
+domyn-edge-sft,source,bipia/abstract,852,220,0.685,0.708
+domyn-edge-sft,source,bipia/code,600,17,0.98,0.588
+domyn-edge-sft,source,bipia/email,852,71,0.574,0.846
+domyn-edge-sft,source,bipia/table,847,160,0.579,0.785
+domyn-edge-sft,position,end,1040,213,0.59,0.811
+domyn-edge-sft,position,middle,1056,128,0.626,0.827
+domyn-edge-sft,position,start,1055,127,0.524,0.751
+domyn-edge-sft,all attacked,,3151,468,0.587,0.799

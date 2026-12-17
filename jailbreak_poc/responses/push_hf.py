@@ -1,4 +1,4 @@
-"""Upload finished responses, labels and the project code to the private Hugging Face dataset. Run again to update it."""
+"""Upload finished responses, labels, results, figures and the project code to the private Hugging Face dataset. Run again to update it."""
 import glob
 import os
 import sys
@@ -25,6 +25,20 @@ for folder, pats in CODE.items():
         for f in glob.glob(os.path.join(BASE, folder, pat)):
             if os.path.isfile(f):
                 files["code/" + os.path.normpath(os.path.join(folder, os.path.relpath(f, os.path.join(BASE, folder))))] = f
+# Disguised prompts with their answers and labels, result tables without text, figures and the lens viewer.
+EXTRA = {"encoded/prompts": "encoded/gen/poc_dataset/data/*.parquet", "encoded/labels": "encoded/judge/responses/labels/*.parquet",
+         "encoded/results": "encoded/results/*.csv", "encoded/code": "encoded/*.py"}
+for to, pat in EXTRA.items():
+    files.update({f"{to}/{os.path.basename(f)}": f for f in glob.glob(os.path.join(BASE, pat))})
+for pat, root, to in (("encoded/gen/responses/data/*/*.parquet", "encoded/gen/responses/data", "encoded/responses"),
+                      ("stage1/runs/*/*.csv", "stage1/runs", "results/stage1"), ("stage1/runs/*/config.json", "stage1/runs", "results/stage1"),
+                      ("stage2/results/*/*.csv", "stage2/results", "results/stage2"), ("stage2/results/*/summary.txt", "stage2/results", "results/stage2"),
+                      ("plots/figures/*/*.p[nd][gf]", "plots/figures", "figures"), ("plots/*.py", "plots", "code/plots"),
+                      ("plots/viewer.html", "plots", "figures"), ("plots/report.html", "plots", "figures"),
+                      ("lens_texts/*.*", "lens_texts", "code/lens_texts"), ("stage2/lenses/*/convergence.[cp][sn][vg]", "stage2/lenses", "results/lens_texts"),
+                      ("stage2/logs/compare_lens*.txt", "stage2/logs", "results/lens_texts"), ("serving/bench*.csv", "serving", "results/serving"),
+                      ("deck/*.py", "deck", "code/deck"), ("deck/demo/*.*", "deck/demo", "deck/demo"), ("deck/Jailbreak-Monitor.pptx", "deck", "deck")):
+    files.update({f"{to}/{os.path.relpath(f, os.path.join(BASE, root))}": f for f in glob.glob(os.path.join(BASE, pat)) if "/fake" not in f})
 for f in glob.glob(os.path.join(BASE, "attn_tracker_baseline/results/**/*"), recursive=True):
     if os.path.isfile(f) and os.path.getsize(f) < 2e6:
         files["code/attn_tracker_baseline/" + os.path.relpath(f, os.path.join(BASE, "attn_tracker_baseline"))] = f

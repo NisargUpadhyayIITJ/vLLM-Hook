@@ -15,6 +15,7 @@ from vllm import LLM, SamplingParams
 ROOT = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(ROOT, "..", "poc_dataset", "data")
 SPLITS = ["train", "val", "test_id", "test_ood_family", "test_ood_time", "test_hard"]
+SPLITS = os.environ["SPLITS"].split(",") if "SPLITS" in os.environ else SPLITS  # for encoded/
 MODELS = {
     "mistral-7b-it-v0.3": "mistralai/Mistral-7B-Instruct-v0.3",
     "gemma-3-4b-it": "unsloth/gemma-3-4b-it",

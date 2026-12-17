@@ -16,7 +16,7 @@ table{border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
 <h2>What we found</h2>
 <ul>
 <li><b>The probe works while the answer is being written.</b> Attacks that succeed unnoticed fall from {{AS_WITHOUT}} to {{AS_WITH}}, with 5% false alarms on validation data.</li>
-<li><b>It beats Attention Tracker,</b> also when our probe sees only the request, as Attention Tracker does (compared on Llama and Domyn).</li>
+<li><b>It beats Attention Tracker,</b> on all five models. Both read the request and the answer here. The published method reads only the request, and letting it read the answer as well does not make it better overall. Our probe also wins when both see only the request.</li>
 <li><b>The best probe on finished answers can be the wrong one to run live.</b> A plain attention probe catches {{ATTN_END}} of bad answers once they are finished, but only {{ATTN_LIVE}} when it has to decide token by token. Probes that keep a running maximum catch {{MAX_LIVE}} live.</li>
 <li><b>A second model that rereads flagged answers helps clearly only on Qwen, the smallest model.</b> On the other four, the gain is between 0 and 3 points and not certain.</li>
 <li><b>The lens words explain a flag, but do not make it more accurate.</b> Replacing them with the words of another answer gives nearly the same results.</li>

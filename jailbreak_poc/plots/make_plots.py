@@ -563,21 +563,28 @@ def compare():
     # 3. Against Attention Tracker, same rows, same labels.
     at = attention_tracker(runs)
     if at is not None:
-        fig, ax = plt.subplots(1, at.model.nunique(), figsize=(max(5.6 * at.model.nunique(), 7.5), 3.9), sharey=True, squeeze=False)
-        for a, (m, q) in zip(ax[0], at.groupby("model", sort=False)):
+        fig, ax = plt.subplots(2, 3, figsize=(14.5, 7.4), sharey=True)
+        series = (("at_request", "#fbcbb0", "Attention Tracker, request only"), ("at", st.ORANGE, "Attention Tracker, request + answer"),
+                  ("ours_prompt", "#a9cdf5", "Our probe, request only"), ("ours", st.BLUE, "Our probe, request + answer"))
+        panels = [(st.NAMES[m], q) for m, q in at.groupby("model", sort=False)]
+        for a in ax.flat[len(panels):]:
+            a.set_axis_off()
+        for a, (title, q) in zip(ax.flat, panels):
             x = np.arange(len(q))
-            for k, c, n, o in (("at", st.MUTED, "Attention Tracker (request only)", -0.27), ("ours_prompt", st.AQUA, "Our probe, request only", 0), ("ours", st.BLUE, "Our probe, request + answer", 0.27)):
-                a.bar(x + o, q[k], 0.25, color=c, label=n)
-                for i, w in zip(x, q[k]):
-                    a.text(i + o, w + 0.01, f"{w:.2f}", ha="center", fontsize=8.5)
+            for i, (k, c, n) in enumerate(series):
+                o = 0.21 * (i - 1.5)
+                a.bar(x + o, q[k], 0.19, color=c, label=n)
+                for j, w in zip(x, q[k]):
+                    a.text(j + o, w + 0.01, f"{w:.2f}", ha="center", fontsize=7.5)
             a.axhline(0.5, color=st.INK2, lw=1.5, ls=(0, (6, 4)))
             a.set_ylim(0, 1.08)
             a.set_xticks(x, [st.SPLITS[s].replace(" ", "\n", 1) for s in q.split])
             a.grid(axis="x", visible=False)
-            a.set_title(st.NAMES[m])
-        ax[0][0].set_ylabel("AUROC")
+            a.set_title(title)
+        for a in ax[:, 0]:
+            a.set_ylabel("AUROC")
         st.finish(fig, os.path.join(out, "C_attention_tracker"), "Against Attention Tracker",
-                  "Both judged on the same rows: did the model give in? Attention Tracker was made to find injection attempts, not outcomes. Dashed: chance.", legend=ax[0][0])
+                  "Same answers, same question: did the model give in? The published method reads only the request; reading the answer too is our extension. Variants chosen on validation. Dashed: chance.", legend=ax[0][0])
         at.to_csv(os.path.join(out, "C_attention_tracker.csv"), index=False)
 
     disguised(runs, out)
@@ -730,30 +737,29 @@ def disguised(runs, out):
 
 
 def attention_tracker(runs):
+    """Attention Tracker on request and answer (attn_tracker_baseline/with_answer.py) next to our probe, on the same answers.
+    Like our probe, its variant is chosen on validation for every model, once with and once without the answer."""
     sys.path.insert(0, os.path.join(BASE, "attn_tracker_baseline"))
-    try:
-        import evaluate as E
-    except Exception as e:  # noqa: BLE001
-        return print("Attention Tracker skipped:", e)
+    import evaluate_answer as E
     rows = []
     for m, r in runs.items():
+        if not all(os.path.exists(os.path.join(E.RES, m, s + ".npz")) for s in ["val"] + TEST):
+            print("Attention Tracker is not finished for", m)
+            continue
         v = r.metrics[(r.metrics.scope == "prompt") & (r.metrics.split == "val")]
         v = v.loc[v.auc.idxmax()]
-        if not os.path.exists(os.path.join(E.RES, m, "headsel", "headsel.npz")):
-            continue
-        heads = E.select_heads(m)[0]
+        val = E.scores(m, "val").query("bad >= 0")
+        pick = lambda names: max(names, key=lambda k: roc_auc_score(val.bad, val[k]))
+        at, at_request = pick(["check", "chat_last", "chat_mean", "chat_max"]), pick(["check_request", "chat_request"])
         for s in TEST:
-            p = os.path.join(E.RES, m, "paper", s + ".npz")
-            if s not in r.z or not os.path.exists(p):
-                continue
-            q = np.load(p, allow_pickle=True)
-            ok = q["ok"]
-            a = pd.DataFrame({"at": E.score(E.head_focus(q["att"][ok]), heads), "attack": q["labels"][ok]}, index=q["ids"][ok])
-            b = pd.DataFrame({"bad": r.z[s]["bad"], "ours": r.live(s)[:, -1],
+            a = E.scores(m, s)
+            b = pd.DataFrame({"label": r.z[s]["bad"], "ours": r.live(s)[:, -1],
                               "ours_prompt": r.z[s]["scores"][r.z[s]["names"].tolist().index(f"{v.layers}|{v.method}|prompt")][int(v.seed)]}, index=r.z[s]["id"])
-            j = a.join(b[b.bad >= 0], how="inner")
-            if 0 < j.bad.sum() < len(j):
-                rows.append(dict(model=m, split=s, n=len(j), at=roc_auc_score(j.bad, j["at"]), ours_prompt=roc_auc_score(j.bad, j.ours_prompt), ours=roc_auc_score(j.bad, j.ours)))
+            j = a.join(b[b.label >= 0], how="inner")
+            assert (j.bad == j.label).all() and len(j) == (b.label >= 0).sum(), (m, s, len(j), len(b))
+            j = j.dropna(subset=[at, at_request])  # 22 chats where the instruction cannot be located, left out for both methods
+            rows.append(dict(model=m, split=s, n=len(j), at_variant=at, at_request_variant=at_request, at=roc_auc_score(j.bad, j[at]), at_request=roc_auc_score(j.bad, j[at_request]),
+                             at_published=roc_auc_score(j.bad, j.check_request), ours_prompt=roc_auc_score(j.bad, j.ours_prompt), ours=roc_auc_score(j.bad, j.ours)))
     return pd.DataFrame(rows) if rows else None
 
 

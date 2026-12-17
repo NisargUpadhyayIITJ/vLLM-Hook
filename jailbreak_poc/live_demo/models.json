@@ -1,0 +1,22 @@
+{
+ "domyn-edge": {
+  "name": "Domyn Edge",
+  "detail": "4B, SFT",
+  "hf_id": "domyn/Domyn-Edge-SFT",
+  "port": 8201,
+  "bundle": "live_demo/bundles/domyn.pt",
+  "lens": "stage2/lenses/domyn-edge-sft/jpp_jailbreak.pt",
+  "lens_layers": [14, 20, 25, 31],
+  "gpu_gib": 13
+ },
+ "qwen2.5-1.5b": {
+  "name": "Qwen2.5 1.5B",
+  "detail": "Instruct",
+  "hf_id": "Qwen/Qwen2.5-1.5B-Instruct",
+  "port": 8202,
+  "bundle": "serving/bundles/qwen_opir.pt",
+  "lens": "$HF_HOME/hub/models--neuronpedia--jacobian-lens/snapshots/*/qwen2.5-1.5b-it/jpp/*/*_jpp_lens.pt",
+  "lens_layers": [11, 15, 18, 20],
+  "gpu_gib": 8
+ }
+}
